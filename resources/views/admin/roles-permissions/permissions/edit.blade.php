@@ -21,7 +21,7 @@
                 <div class="form-text">Lowercase, dotted, e.g. transfers.view.all</div>
                 @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
-            <button type="submit" class="btn btn-gold" {{ $isCore ? 'disabled' : '' }}>Save Permission</button>
+            <button type="submit" class="badge badge-gold rounded-pill border-0 fs-6 px-3 py-2" {{ $isCore ? 'disabled' : '' }}>Save Permission</button>
             <a href="{{ route('admin.permissions.index') }}" class="btn btn-outline-secondary">Cancel</a>
         </form>
     </div>

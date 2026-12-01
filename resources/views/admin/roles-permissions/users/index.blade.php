@@ -5,7 +5,7 @@
 <div class="card card-gold">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h3 class="card-title">Users</h3>
-        <a href="{{ route('admin.users.create') }}" class="btn btn-gold btn-sm">New User</a>
+        <a href="{{ route('admin.users.create') }}" class="badge badge-gold rounded-pill">New User</a>
     </div>
     <div class="card-body">
         <form method="GET" action="{{ route('admin.users.index') }}" class="mb-3">
@@ -51,11 +51,11 @@
                             <td>{{ $user->team?->name ?? '—' }}</td>
                             <td>{{ $user->last_login_at?->format('Y-m-d H:i') ?? '—' }}</td>
                             <td>
-                                <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                <a href="{{ route('admin.users.edit', $user) }}" class="badge text-bg-primary rounded-pill">Edit</a>
                                 <form method="POST" action="{{ route('admin.users.toggle-status', $user) }}" class="d-inline">
                                     @csrf
                                     @method('PATCH')
-                                    <button type="submit" class="btn btn-sm btn-outline-warning"
+                                    <button type="submit" class="badge {{ $user->isSuspended() ? 'text-bg-success' : 'text-bg-warning' }} rounded-pill border-0"
                                             onclick="return confirm('{{ $user->isSuspended() ? 'Reactivate' : 'Suspend' }} {{ $user->name }}?');">
                                         {{ $user->isSuspended() ? 'Reactivate' : 'Suspend' }}
                                     </button>
@@ -64,7 +64,7 @@
                                       onsubmit="return confirm('Delete user {{ $user->name }}?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    <button type="submit" class="badge text-bg-danger rounded-pill border-0">Delete</button>
                                 </form>
                             </td>
                         </tr>

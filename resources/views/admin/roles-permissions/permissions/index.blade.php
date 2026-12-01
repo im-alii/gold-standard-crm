@@ -5,7 +5,7 @@
 <div class="card card-gold">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h3 class="card-title">Permissions</h3>
-        <a href="{{ route('admin.permissions.create') }}" class="btn btn-gold btn-sm">New Permission</a>
+        <a href="{{ route('admin.permissions.create') }}" class="badge badge-gold rounded-pill">New Permission</a>
     </div>
     <div class="card-body">
         <form method="GET" action="{{ route('admin.permissions.index') }}" class="mb-3">
@@ -34,12 +34,12 @@
                                 <td>{{ $permission->roles_count }}</td>
                                 <td>{{ $permission->created_at?->format('Y-m-d') }}</td>
                                 <td>
-                                    <a href="{{ route('admin.permissions.edit', $permission) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                    <a href="{{ route('admin.permissions.edit', $permission) }}" class="badge text-bg-primary rounded-pill">Edit</a>
                                     <form method="POST" action="{{ route('admin.permissions.destroy', $permission) }}" class="d-inline"
                                           onsubmit="return confirm('Delete permission {{ $permission->name }}?');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                        <button type="submit" class="badge text-bg-danger rounded-pill border-0">Delete</button>
                                     </form>
                                 </td>
                             </tr>

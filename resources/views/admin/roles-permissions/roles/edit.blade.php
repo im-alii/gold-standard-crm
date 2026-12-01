@@ -19,7 +19,7 @@
             </div>
             <h5>Permissions</h5>
             @include('admin.roles-permissions._permission-matrix', ['groupedPermissions' => $groupedPermissions, 'selected' => old('permissions', $rolePermissions)])
-            <button type="submit" class="btn btn-gold">Save Role</button>
+            <button type="submit" class="badge badge-gold rounded-pill border-0 fs-6 px-3 py-2">Save Role</button>
             <a href="{{ route('admin.roles.index') }}" class="btn btn-outline-secondary">Cancel</a>
         </form>
     </div>

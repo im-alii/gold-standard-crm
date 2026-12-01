@@ -65,7 +65,7 @@
                 @endforeach
                 @error('roles')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
-            <button type="submit" class="btn btn-gold">Save User</button>
+            <button type="submit" class="badge badge-gold rounded-pill border-0 fs-6 px-3 py-2">Save User</button>
             <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary">Cancel</a>
         </form>
     </div>
