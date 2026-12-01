@@ -1,7 +1,10 @@
 {{-- Checkbox matrix grouped by permission prefix. Expects $groupedPermissions and $selected (array of names). --}}
 @foreach ($groupedPermissions as $group => $permissions)
     <div class="card mb-3">
-        <div class="card-header text-capitalize"><strong>{{ $group }}</strong></div>
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <strong class="text-capitalize">{{ $group }}</strong>
+            <span class="badge text-bg-secondary">{{ $permissions->count() }}</span>
+        </div>
         <div class="card-body">
             <div class="row">
                 @foreach ($permissions as $permission)

@@ -17,7 +17,7 @@
         @foreach ($grouped as $group => $permissionsInGroup)
             <h5 class="text-capitalize mt-3">{{ $group }}</h5>
             <div class="table-responsive">
-                <table class="table table-striped">
+                <table class="table table-bordered table-hover">
                     <thead>
                         <tr><th>Name</th><th>Guard</th><th>Roles using it</th><th>Created</th><th>Actions</th></tr>
                     </thead>

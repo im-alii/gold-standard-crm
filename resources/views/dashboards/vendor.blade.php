@@ -1,15 +1,53 @@
 @extends('layouts.app')
 @section('page-title', 'Vendor Transfer Desk')
 @section('content')
-<div class="alert alert-info">Phase 0 shell: intake form, state-filtered eligible agents and Transfer Now / Add to Queue arrive in M1, after the M0 telephony proof.</div>
-<div class="card card-gold"><div class="card-header"><h3 class="card-title">My recent leads</h3></div>
-<div class="card-body p-0"><table class="table table-striped mb-0">
-<thead><tr><th>Client</th><th>State</th><th>Coverage</th><th>Status</th></tr></thead>
-<tbody>@forelse($myLeads as $lead)<tr><td>{{ $lead->client_name }}</td><td>{{ $lead->state }}</td><td>{{ $lead->coverage_amount }}</td><td>{{ $lead->status }}</td></tr>@empty<tr><td colspan="4" class="text-center">No leads yet.</td></tr>@endforelse</tbody>
-</table></div></div>
-<div class="card card-gold"><div class="card-header"><h3 class="card-title">My recent transfers</h3></div>
-<div class="card-body p-0"><table class="table table-striped mb-0">
-<thead><tr><th>ID</th><th>Status</th><th>Created</th></tr></thead>
-<tbody>@forelse($myTransfers as $t)<tr><td>{{ $t->id }}</td><td>{{ $t->status }}</td><td>{{ $t->created_at }}</td></tr>@empty<tr><td colspan="3" class="text-center">No transfers yet.</td></tr>@endforelse</tbody>
-</table></div></div>
+<div class="alert alert-info alert-dismissible fade show">
+    <i class="bi bi-info-circle"></i> Phase 0 shell: intake form, state-filtered eligible agents and Transfer Now / Add to Queue arrive in M1, after the M0 telephony proof.
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+<div class="card card-gold">
+    <div class="card-header">
+        <h3 class="card-title"><i class="bi bi-people"></i> My recent leads</h3>
+        <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse"><i data-lte-icon="expand" class="bi bi-plus-lg"></i><i data-lte-icon="collapse" class="bi bi-dash-lg"></i></button>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover table-striped mb-0">
+            <thead><tr><th>Client</th><th>State</th><th>Coverage</th><th>Status</th></tr></thead>
+            <tbody>
+                @forelse($myLeads as $lead)
+                    <tr>
+                        <td><strong>{{ $lead->client_name }}</strong></td>
+                        <td><span class="badge text-bg-secondary">{{ $lead->state }}</span></td>
+                        <td>{{ $lead->coverage_amount }}</td>
+                        <td><span class="badge text-bg-info">{{ $lead->status }}</span></td>
+                    </tr>
+                @empty
+                    <tr><td colspan="4" class="text-center text-muted py-3">No leads yet.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="card card-gold">
+    <div class="card-header">
+        <h3 class="card-title"><i class="bi bi-telephone-outbound"></i> My recent transfers</h3>
+        <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse"><i data-lte-icon="expand" class="bi bi-plus-lg"></i><i data-lte-icon="collapse" class="bi bi-dash-lg"></i></button>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover table-striped mb-0">
+            <thead><tr><th>ID</th><th>Status</th><th>Created</th></tr></thead>
+            <tbody>
+                @forelse($myTransfers as $t)
+                    <tr><td>{{ $t->id }}</td><td><span class="badge text-bg-info">{{ $t->status }}</span></td><td>{{ $t->created_at }}</td></tr>
+                @empty
+                    <tr><td colspan="3" class="text-center text-muted py-3">No transfers yet.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
 @endsection

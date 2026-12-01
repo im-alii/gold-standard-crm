@@ -15,7 +15,7 @@
             </div>
         </form>
         <div class="table-responsive">
-            <table class="table table-striped">
+            <table class="table table-bordered table-hover">
                 <thead>
                     <tr><th>Name</th><th>Guard</th><th>Users</th><th>Permissions</th><th>Created</th><th>Actions</th></tr>
                 </thead>
