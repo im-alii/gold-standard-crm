@@ -15,37 +15,47 @@
             </div>
         </form>
         @foreach ($grouped as $group => $permissionsInGroup)
-            <h5 class="text-capitalize mt-3">{{ $group }}</h5>
-            <div class="table-responsive">
-                <table class="table table-bordered table-hover">
-                    <thead>
-                        <tr><th>Name</th><th>Guard</th><th>Roles using it</th><th>Created</th><th>Actions</th></tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($permissionsInGroup as $permission)
-                            <tr>
-                                <td>
-                                    <code>{{ $permission->name }}</code>
-                                    @if (in_array($permission->name, $corePermissions, true))
-                                        <span class="badge text-bg-secondary">core</span>
-                                    @endif
-                                </td>
-                                <td>{{ $permission->guard_name }}</td>
-                                <td>{{ $permission->roles_count }}</td>
-                                <td>{{ $permission->created_at?->format('Y-m-d') }}</td>
-                                <td>
-                                    <a href="{{ route('admin.permissions.edit', $permission) }}" class="badge text-bg-primary rounded-pill">Edit</a>
-                                    <form method="POST" action="{{ route('admin.permissions.destroy', $permission) }}" class="d-inline"
-                                          onsubmit="return confirm('Delete permission {{ $permission->name }}?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="badge text-bg-danger rounded-pill border-0">Delete</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+            <div class="card card-primary card-outline">
+                <div class="card-header">
+                    <h3 class="card-title text-capitalize">{{ $group }}</h3>
+                    <div class="card-tools">
+                        <span class="badge text-bg-secondary me-2">{{ $permissionsInGroup->count() }}</span>
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse"><i data-lte-icon="expand" class="bi bi-plus-lg"></i><i data-lte-icon="collapse" class="bi bi-dash-lg"></i></button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead>
+                                <tr><th>Name</th><th>Guard</th><th>Roles using it</th><th>Created</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($permissionsInGroup as $permission)
+                                    <tr>
+                                        <td>
+                                            <code>{{ $permission->name }}</code>
+                                            @if (in_array($permission->name, $corePermissions, true))
+                                                <span class="badge text-bg-secondary">core</span>
+                                            @endif
+                                        </td>
+                                        <td>{{ $permission->guard_name }}</td>
+                                        <td>{{ $permission->roles_count }}</td>
+                                        <td>{{ $permission->created_at?->format('Y-m-d') }}</td>
+                                        <td>
+                                            <a href="{{ route('admin.permissions.edit', $permission) }}" class="badge text-bg-primary rounded-pill">Edit</a>
+                                            <form method="POST" action="{{ route('admin.permissions.destroy', $permission) }}" class="d-inline"
+                                                  onsubmit="return confirm('Delete permission {{ $permission->name }}?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="badge text-bg-danger rounded-pill border-0">Delete</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         @endforeach
         @if ($permissions->isEmpty())
