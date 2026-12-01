@@ -2,8 +2,8 @@
 @section('page-title', 'Roles & Permissions')
 @section('content')
 <div class="card card-gold">
-    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <h3 class="card-title">Permissions</h3>
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2 py-2">
+        <h3 class="card-title fw-bold">Permissions</h3>
         <a href="{{ route('admin.permissions.create') }}" class="btn btn-primary btn-sm">New Permission</a>
     </div>
     <div class="card-body">
@@ -15,8 +15,8 @@
         </form>
         @foreach ($grouped as $group => $permissionsInGroup)
             <div class="card card-primary card-outline shadow my-3">
-                <div class="card-header flex-wrap">
-                    <h3 class="card-title text-capitalize">{{ $group }}</h3>
+                <div class="card-header flex-wrap py-2">
+                    <h3 class="card-title text-capitalize fw-bold">{{ $group }}</h3>
                     <div class="card-tools">
                         <span class="badge text-bg-secondary me-2">{{ $permissionsInGroup->count() }}</span>
                         <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse"><i data-lte-icon="expand" class="bi bi-plus-lg"></i><i data-lte-icon="collapse" class="bi bi-dash-lg"></i></button>
