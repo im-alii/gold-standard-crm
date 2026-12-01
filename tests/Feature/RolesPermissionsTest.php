@@ -210,7 +210,8 @@ class RolesPermissionsTest extends TestCase
 
     public function test_permissions_pagination_uses_bootstrap_markup(): void
     {
-        Permission::create(['name' => 'test.pagination', 'guard_name' => 'web']);
+        // 'zzz.*' sorts last alphabetically, so it lands on page 2 (25 per page).
+        Permission::create(['name' => 'zzz.pagination', 'guard_name' => 'web']);
 
         $this->actingAs($this->owner())->get('/admin/permissions')
             ->assertOk()
@@ -219,6 +220,6 @@ class RolesPermissionsTest extends TestCase
 
         $this->actingAs($this->owner())->get('/admin/permissions?page=2')
             ->assertOk()
-            ->assertSee('test.pagination');
+            ->assertSee('zzz.pagination');
     }
 }
