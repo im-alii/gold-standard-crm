@@ -19,7 +19,7 @@
             </div>
         </div>
         <div class="table-responsive">
-            <table id="users-table" class="table table-bordered table-hover" style="width:100%">
+            <table id="users-table" class="table table-bordered table-hover table-striped" style="width:100%">
                 <thead>
                     <tr><th>Name</th><th>Email</th><th>Roles</th><th>Status</th><th>Team</th><th>Last login</th><th>Actions</th></tr>
                 </thead>

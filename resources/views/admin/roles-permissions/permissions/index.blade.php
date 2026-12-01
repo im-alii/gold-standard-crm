@@ -25,7 +25,7 @@
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
-                        <table class="table table-bordered table-hover">
+                        <table class="table table-bordered table-hover table-striped">
                             <thead>
                                 <tr><th>Name</th><th>Guard</th><th>Roles using it</th><th>Created</th><th>Actions</th></tr>
                             </thead>

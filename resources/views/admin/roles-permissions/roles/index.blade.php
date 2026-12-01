@@ -9,7 +9,7 @@
     </div>
     <div class="card-body">
         <div class="table-responsive">
-            <table id="roles-table" class="table table-bordered table-hover" style="width:100%">
+            <table id="roles-table" class="table table-bordered table-hover table-striped" style="width:100%">
                 <thead>
                     <tr><th>Name</th><th>Guard</th><th>Users</th><th>Permissions</th><th>Created</th><th>Actions</th></tr>
                 </thead>
