@@ -14,6 +14,8 @@
         :root { --gs-gold: #c9a227; --gs-gold-dark: #a8861d; }
         body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
         .brand-text, .app-sidebar .nav-link.active { color: var(--gs-gold) !important; }
+        .sidebar-brand .brand-link { display: flex; align-items: center; gap: .5rem; }
+        .sidebar-brand .brand-link .bi-gem { font-size: 1.5rem; }
         .btn-gold { background-color: var(--gs-gold); border-color: var(--gs-gold-dark); color: #1a1a1a; font-weight: 600; }
         .btn-gold:hover { background-color: var(--gs-gold-dark); color: #fff; }
         .text-gold { color: var(--gs-gold) !important; }
@@ -68,10 +70,20 @@
     <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
         <div class="sidebar-brand">
             <a href="{{ route('home') }}" class="brand-link">
+                <i class="bi bi-gem text-gold"></i>
                 <span class="brand-text">The Gold Standard</span>
             </a>
         </div>
         <div class="sidebar-wrapper">
+            @auth
+                <div class="d-flex align-items-center gap-2 px-3 py-3">
+                    <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-dark flex-shrink-0" style="width: 2.25rem; height: 2.25rem; background-color: var(--gs-gold);">{{ collect(explode(' ', Auth::user()->name))->map(fn ($part) => strtoupper(substr($part, 0, 1)))->take(2)->join('') }}</span>
+                    <div class="min-w-0">
+                        <div class="text-white fw-semibold text-truncate">{{ Auth::user()->name }}</div>
+                        <small class="text-secondary">{{ Auth::user()->getRoleNames()->first() }}</small>
+                    </div>
+                </div>
+            @endauth
             <nav class="mt-2">
                 <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu">
                     <li class="nav-item">
@@ -83,31 +95,87 @@
                     @auth
                         @role('Owner')
                             <li class="nav-header">OWNER</li>
-                            <li class="nav-item"><a href="{{ route('dashboard.owner') }}" class="nav-link"><i class="nav-icon bi bi-grid"></i><p>Command Center</p></a></li>
+                            <li class="nav-item">
+                                <a href="{{ route('dashboard.owner') }}" class="nav-link {{ request()->routeIs('dashboard.owner') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-grid"></i>
+                                    <p>Command Center</p>
+                                </a>
+                            </li>
                         @endrole
                         @canany(['users.manage', 'roles.manage', 'permissions.manage'])
                             <li class="nav-header">ADMINISTRATION</li>
-                            <li class="nav-item">
-                                <a href="{{ route('admin.roles.index') }}" class="nav-link {{ request()->is('admin/*') ? 'active' : '' }}">
-                                    <i class="nav-icon bi bi-shield-lock"></i><p>Roles &amp; Permissions</p>
+                            <li class="nav-item {{ request()->is('admin/*') ? 'menu-open' : '' }}">
+                                <a href="#" class="nav-link {{ request()->is('admin/*') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-shield-lock"></i>
+                                    <p>Roles &amp; Permissions <i class="nav-arrow bi bi-chevron-right"></i></p>
                                 </a>
+                                <ul class="nav nav-treeview">
+                                    @can('roles.manage')
+                                        <li class="nav-item">
+                                            <a href="{{ route('admin.roles.index') }}" class="nav-link {{ request()->is('admin/roles*') ? 'active' : '' }}">
+                                                <i class="nav-icon bi bi-person-gear"></i>
+                                                <p>Roles</p>
+                                            </a>
+                                        </li>
+                                    @endcan
+                                    @can('permissions.manage')
+                                        <li class="nav-item">
+                                            <a href="{{ route('admin.permissions.index') }}" class="nav-link {{ request()->is('admin/permissions*') ? 'active' : '' }}">
+                                                <i class="nav-icon bi bi-key"></i>
+                                                <p>Permissions</p>
+                                            </a>
+                                        </li>
+                                    @endcan
+                                    @can('users.manage')
+                                        <li class="nav-item">
+                                            <a href="{{ route('admin.users.index') }}" class="nav-link {{ request()->is('admin/users*') ? 'active' : '' }}">
+                                                <i class="nav-icon bi bi-people"></i>
+                                                <p>Users</p>
+                                            </a>
+                                        </li>
+                                    @endcan
+                                </ul>
                             </li>
                         @endcanany
                         @role('Vendor')
                             <li class="nav-header">VENDOR</li>
-                            <li class="nav-item"><a href="{{ route('dashboard.vendor') }}" class="nav-link"><i class="nav-icon bi bi-telephone-outbound"></i><p>Transfer Desk</p></a></li>
+                            <li class="nav-item">
+                                <a href="{{ route('dashboard.vendor') }}" class="nav-link {{ request()->routeIs('dashboard.vendor') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-telephone-outbound"></i>
+                                    <p>Transfer Desk</p>
+                                </a>
+                            </li>
                         @endrole
                         @role('LOA')
                             <li class="nav-header">CLOSER</li>
-                            <li class="nav-item"><a href="{{ route('dashboard.closer') }}" class="nav-link"><i class="nav-icon bi bi-headset"></i><p>Workstation</p></a></li>
+                            <li class="nav-item">
+                                <a href="{{ route('dashboard.closer') }}" class="nav-link {{ request()->routeIs('dashboard.closer') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-headset"></i>
+                                    <p>Workstation</p>
+                                </a>
+                            </li>
                         @endrole
                         @role('VP')
                             <li class="nav-header">TEAM LEAD</li>
-                            <li class="nav-item"><a href="{{ route('dashboard.vp') }}" class="nav-link"><i class="nav-icon bi bi-people"></i><p>Team Desk</p></a></li>
+                            <li class="nav-item">
+                                <a href="{{ route('dashboard.vp') }}" class="nav-link {{ request()->routeIs('dashboard.vp') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-people"></i>
+                                    <p>Team Desk</p>
+                                </a>
+                            </li>
                         @endrole
                         @role('Retention Officer')
                             <li class="nav-header">RETENTION</li>
-                            <li class="nav-item"><a href="{{ route('dashboard.retention') }}" class="nav-link"><i class="nav-icon bi bi-telephone-inbound"></i><p>Retention Queue</p></a></li>
+                            <li class="nav-item">
+                                <a href="{{ route('dashboard.retention') }}" class="nav-link {{ request()->routeIs('dashboard.retention') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-telephone-inbound"></i>
+                                    <p>Retention Queue
+                                        @if (($openRetentionCases ?? null) > 0)
+                                            <span class="nav-badge badge text-bg-danger">{{ $openRetentionCases }}</span>
+                                        @endif
+                                    </p>
+                                </a>
+                            </li>
                         @endrole
                     @endauth
                 </ul>
