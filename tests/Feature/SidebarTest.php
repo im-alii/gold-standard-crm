@@ -125,6 +125,16 @@ class SidebarTest extends TestCase
         $response->assertSee('mouseleave', false);
     }
 
+    public function test_sidebar_font_is_bolder(): void
+    {
+        $owner = User::where('email', 'owner@example.test')->firstOrFail();
+
+        $response = $this->actingAs($owner)->get('/dashboard/owner');
+
+        $response->assertOk();
+        $response->assertSee('.app-sidebar .nav-link { font-weight: 500; }', false);
+    }
+
     public function test_parent_tab_is_blue_and_sub_tab_is_white_when_active(): void
     {
         $owner = User::where('email', 'owner@example.test')->firstOrFail();

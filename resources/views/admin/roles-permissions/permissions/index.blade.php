@@ -38,7 +38,15 @@
                                             @endif
                                         </td>
                                         <td>{{ $permission->guard_name }}</td>
-                                        <td>{{ $permission->roles_count }}</td>
+                                        <td>
+                                            <div class="d-flex flex-wrap gap-1">
+                                                @forelse ($permission->roles as $role)
+                                                    <span class="badge text-bg-success">{{ $role->name }}</span>
+                                                @empty
+                                                    <span class="text-muted">—</span>
+                                                @endforelse
+                                            </div>
+                                        </td>
                                         <td>{{ $permission->created_at?->format('Y-m-d') }}</td>
                                         <td>
                                             <a href="{{ route('admin.permissions.edit', $permission) }}" class="badge text-bg-primary rounded-pill">Edit</a>

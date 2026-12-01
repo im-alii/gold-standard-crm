@@ -59,6 +59,17 @@ class RolesPermissionsTest extends TestCase
         $this->get('/admin')->assertRedirect('/admin/roles');
     }
 
+    public function test_permissions_table_shows_role_names_as_green_badges(): void
+    {
+        Permission::create(['name' => 'reports.view.unassigned', 'guard_name' => 'web']);
+
+        $response = $this->actingAs($this->owner())->get('/admin/permissions');
+
+        $response->assertOk();
+        $response->assertSee('<span class="badge text-bg-success">Owner</span>', false);
+        $response->assertSee('<span class="text-muted">—</span>', false);
+    }
+
     public function test_non_owner_gets_403_on_admin_pages(): void
     {
         $this->actingAs($this->vendor());
