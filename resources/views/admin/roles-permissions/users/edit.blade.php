@@ -1,7 +1,6 @@
 @extends('layouts.app')
 @section('page-title', 'Edit User')
 @section('content')
-@include('admin.roles-permissions._tabs', ['activeTab' => 'users'])
 <div class="card card-gold">
     <div class="card-header"><h3 class="card-title">Edit User: {{ $user->name }}</h3></div>
     <div class="card-body">

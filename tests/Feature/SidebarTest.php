@@ -79,4 +79,33 @@ class SidebarTest extends TestCase
         $response->assertOk();
         $response->assertDontSee('nav-badge', false);
     }
+
+    public function test_admin_pages_no_longer_show_sub_tabs(): void
+    {
+        $owner = User::where('email', 'owner@example.test')->firstOrFail();
+
+        foreach (['/admin/roles', '/admin/permissions', '/admin/users'] as $url) {
+            $this->actingAs($owner)->get($url)->assertOk()->assertDontSee('nav-tabs', false);
+        }
+    }
+
+    public function test_sidebar_treeview_stays_open_on_every_admin_sub_tab(): void
+    {
+        $owner = User::where('email', 'owner@example.test')->firstOrFail();
+
+        foreach (['/admin/roles', '/admin/permissions', '/admin/users'] as $url) {
+            $this->actingAs($owner)->get($url)->assertOk()->assertSee('menu-open', false);
+        }
+    }
+
+    public function test_sidebar_treeview_is_closed_on_non_admin_pages(): void
+    {
+        $owner = User::where('email', 'owner@example.test')->firstOrFail();
+
+        $response = $this->actingAs($owner)->get('/dashboard/owner');
+
+        $response->assertOk();
+        $response->assertSee('nav-treeview', false);
+        $response->assertDontSee('menu-open', false);
+    }
 }

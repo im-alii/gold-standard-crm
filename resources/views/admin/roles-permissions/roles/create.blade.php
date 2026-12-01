@@ -1,7 +1,6 @@
 @extends('layouts.app')
 @section('page-title', 'New Role')
 @section('content')
-@include('admin.roles-permissions._tabs', ['activeTab' => 'roles'])
 <div class="card card-gold">
     <div class="card-header"><h3 class="card-title">New Role</h3></div>
     <div class="card-body">

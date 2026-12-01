@@ -1,7 +1,6 @@
 @extends('layouts.app')
 @section('page-title', 'Roles & Permissions')
 @section('content')
-@include('admin.roles-permissions._tabs', ['activeTab' => 'users'])
 <div class="card card-gold">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h3 class="card-title">Users</h3>
