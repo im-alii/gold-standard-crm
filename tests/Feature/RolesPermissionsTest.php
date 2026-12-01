@@ -222,4 +222,120 @@ class RolesPermissionsTest extends TestCase
             ->assertOk()
             ->assertSee('zzz.pagination');
     }
+
+    private function datatablesParams(string $search, int $orderColumn = 0): array
+    {
+        return [
+            'draw' => '1',
+            'start' => '0',
+            'length' => '10',
+            'search' => ['value' => $search, 'regex' => 'false'],
+            'order' => [['column' => (string) $orderColumn, 'dir' => 'asc']],
+        ];
+    }
+
+    private function datatablesColumns(array $columns): array
+    {
+        $out = [];
+
+        // Each entry: [column name, searchable, orderable] — mirrors the JS config.
+        foreach ($columns as [$name, $searchable, $orderable]) {
+            $out[] = [
+                'data' => $name,
+                'name' => $name,
+                'searchable' => $searchable ? 'true' : 'false',
+                'orderable' => $orderable ? 'true' : 'false',
+                'search' => ['value' => '', 'regex' => 'false'],
+            ];
+        }
+
+        return $out;
+    }
+
+    private function datatablesGet(string $uri, array $params): array
+    {
+        $response = $this->actingAs($this->owner())->call(
+            'GET',
+            $uri,
+            $params,
+            [],
+            [],
+            ['HTTP_X-Requested-With' => 'XMLHttpRequest']
+        );
+
+        $response->assertOk();
+
+        return $response->json();
+    }
+
+    public function test_roles_datatables_server_side_json(): void
+    {
+        $params = $this->datatablesParams('Owner');
+        $params['columns'] = $this->datatablesColumns([
+            ['name', true, true],
+            ['guard_name', true, true],
+            ['users_count', false, true],
+            ['permissions_count', false, true],
+            ['created_at', true, true],
+            ['action', false, false],
+        ]);
+
+        $json = $this->datatablesGet('/admin/roles', $params);
+
+        $this->assertEquals(5, $json['recordsTotal']);
+        $this->assertEquals(1, $json['recordsFiltered']);
+        $this->assertStringContainsString('Owner', strip_tags($json['data'][0]['name']));
+        $this->assertStringContainsString('Edit', $json['data'][0]['action']);
+        $this->assertStringContainsString('Delete', $json['data'][0]['action']);
+    }
+
+    public function test_users_datatables_server_side_json_and_role_filter(): void
+    {
+        $params = $this->datatablesParams('agent1');
+        $params['columns'] = $this->datatablesColumns([
+            ['name', true, true],
+            ['email', true, true],
+            ['roles', false, false],
+            ['status', false, false],
+            ['team', false, false],
+            ['last_login_at', true, true],
+            ['action', false, false],
+        ]);
+
+        $json = $this->datatablesGet('/admin/users', $params);
+
+        $this->assertEquals(6, $json['recordsTotal']);
+        $this->assertEquals(1, $json['recordsFiltered']);
+        $this->assertStringContainsString('agent1@example.test', $json['data'][0]['email']);
+
+        $params = $this->datatablesParams('');
+        $params['columns'] = $this->datatablesColumns([
+            ['name', true, true],
+            ['email', true, true],
+            ['roles', false, false],
+            ['status', false, false],
+            ['team', false, false],
+            ['last_login_at', true, true],
+            ['action', false, false],
+        ]);
+        $params['role'] = 'Owner';
+
+        $json = $this->datatablesGet('/admin/users', $params);
+
+        $this->assertEquals(1, $json['recordsFiltered']);
+        $this->assertStringContainsString('owner@example.test', $json['data'][0]['email']);
+    }
+
+    public function test_roles_and_users_pages_render_datatables_tables(): void
+    {
+        $this->actingAs($this->owner())->get('/admin/roles')
+            ->assertOk()
+            ->assertSee('id="roles-table"', false)
+            ->assertSee('DataTable', false);
+
+        $this->actingAs($this->owner())->get('/admin/users')
+            ->assertOk()
+            ->assertSee('id="users-table"', false)
+            ->assertSee('role-filter', false);
+    }
 }

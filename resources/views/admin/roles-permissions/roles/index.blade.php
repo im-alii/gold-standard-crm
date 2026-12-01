@@ -8,42 +8,43 @@
         <a href="{{ route('admin.roles.create') }}" class="btn btn-primary btn-sm">New Role</a>
     </div>
     <div class="card-body">
-        <form method="GET" action="{{ route('admin.roles.index') }}" class="mb-3">
-            <div class="input-group" style="max-width: 400px;">
-                <input type="text" name="search" class="form-control" placeholder="Search roles…" value="{{ request('search') }}">
-                <button class="btn btn-gold" type="submit">Search</button>
-            </div>
-        </form>
         <div class="table-responsive">
-            <table class="table table-bordered table-hover">
+            <table id="roles-table" class="table table-bordered table-hover" style="width:100%">
                 <thead>
                     <tr><th>Name</th><th>Guard</th><th>Users</th><th>Permissions</th><th>Created</th><th>Actions</th></tr>
                 </thead>
-                <tbody>
-                    @forelse ($roles as $role)
-                        <tr>
-                            <td><strong>{{ $role->name }}</strong></td>
-                            <td>{{ $role->guard_name }}</td>
-                            <td>{{ $role->users_count }}</td>
-                            <td>{{ $role->permissions_count }}</td>
-                            <td>{{ $role->created_at?->format('Y-m-d') }}</td>
-                            <td>
-                                <a href="{{ route('admin.roles.edit', $role) }}" class="badge text-bg-primary rounded-pill">Edit</a>
-                                <form method="POST" action="{{ route('admin.roles.destroy', $role) }}" class="d-inline js-delete-form"
-                                      data-delete-message="Delete role {{ $role->name }}?">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="badge text-bg-danger rounded-pill border-0">Delete</button>
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="6" class="text-muted">No roles found.</td></tr>
-                    @endforelse
-                </tbody>
             </table>
         </div>
-        {{ $roles->links() }}
     </div>
 </div>
 @endsection
+
+@push('styles')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/datatables.net-bs5@2/css/dataTables.bootstrap5.min.css">
+@endpush
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/datatables.net@2/js/dataTables.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/datatables.net-bs5@2/js/dataTables.bootstrap5.min.js"></script>
+<script>
+    $(function () {
+        $('#roles-table').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: '{{ route('admin.roles.index') }}',
+            pageLength: 25,
+            lengthMenu: [10, 25, 50, 100],
+            order: [[0, 'asc']],
+            columns: [
+                { data: 'name', name: 'name' },
+                { data: 'guard_name', name: 'guard_name' },
+                { data: 'users_count', name: 'users_count', searchable: false },
+                { data: 'permissions_count', name: 'permissions_count', searchable: false },
+                { data: 'created_at', name: 'created_at' },
+                { data: 'action', name: 'action', orderable: false, searchable: false },
+            ],
+        });
+    });
+</script>
+@endpush

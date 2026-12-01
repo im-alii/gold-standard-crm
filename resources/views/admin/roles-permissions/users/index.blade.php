@@ -8,73 +8,63 @@
         <a href="{{ route('admin.users.create') }}" class="btn btn-primary btn-sm">New User</a>
     </div>
     <div class="card-body">
-        <form method="GET" action="{{ route('admin.users.index') }}" class="mb-3">
-            <div class="row g-2">
-                <div class="col-md-4">
-                    <input type="text" name="search" class="form-control" placeholder="Search name or email…" value="{{ request('search') }}">
-                </div>
-                <div class="col-md-3">
-                    <select name="role" class="form-select">
-                        <option value="">All roles</option>
-                        @foreach ($roles as $role)
-                            <option value="{{ $role->name }}" {{ request('role') === $role->name ? 'selected' : '' }}>{{ $role->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <button class="btn btn-gold" type="submit">Filter</button>
-                </div>
+        <div class="row g-2 mb-3">
+            <div class="col-md-3">
+                <select id="role-filter" class="form-select">
+                    <option value="">All roles</option>
+                    @foreach ($roles as $role)
+                        <option value="{{ $role->name }}">{{ $role->name }}</option>
+                    @endforeach
+                </select>
             </div>
-        </form>
+        </div>
         <div class="table-responsive">
-            <table class="table table-bordered table-hover">
+            <table id="users-table" class="table table-bordered table-hover" style="width:100%">
                 <thead>
                     <tr><th>Name</th><th>Email</th><th>Roles</th><th>Status</th><th>Team</th><th>Last login</th><th>Actions</th></tr>
                 </thead>
-                <tbody>
-                    @forelse ($users as $user)
-                        <tr>
-                            <td><strong>{{ $user->name }}</strong></td>
-                            <td>{{ $user->email }}</td>
-                            <td>
-                                @foreach ($user->roles as $role)
-                                    <span class="badge text-bg-secondary">{{ $role->name }}</span>
-                                @endforeach
-                            </td>
-                            <td>
-                                @if ($user->isSuspended())
-                                    <span class="badge text-bg-danger">suspended</span>
-                                @else
-                                    <span class="badge text-bg-success">active</span>
-                                @endif
-                            </td>
-                            <td>{{ $user->team?->name ?? '—' }}</td>
-                            <td>{{ $user->last_login_at?->format('Y-m-d H:i') ?? '—' }}</td>
-                            <td>
-                                <a href="{{ route('admin.users.edit', $user) }}" class="badge text-bg-primary rounded-pill">Edit</a>
-                                <form method="POST" action="{{ route('admin.users.toggle-status', $user) }}" class="d-inline">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="btn btn-sm btn-outline-warning"
-                                            onclick="return confirm('{{ $user->isSuspended() ? 'Reactivate' : 'Suspend' }} {{ $user->name }}?');">
-                                        {{ $user->isSuspended() ? 'Reactivate' : 'Suspend' }}
-                                    </button>
-                                </form>
-                                <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="d-inline js-delete-form"
-                                      data-delete-message="Delete user {{ $user->name }}?">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="badge text-bg-danger rounded-pill border-0">Delete</button>
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="7" class="text-muted">No users found.</td></tr>
-                    @endforelse
-                </tbody>
             </table>
         </div>
-        {{ $users->links() }}
     </div>
 </div>
 @endsection
+
+@push('styles')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/datatables.net-bs5@2/css/dataTables.bootstrap5.min.css">
+@endpush
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/datatables.net@2/js/dataTables.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/datatables.net-bs5@2/js/dataTables.bootstrap5.min.js"></script>
+<script>
+    $(function () {
+        let usersTable = $('#users-table').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: {
+                url: '{{ route('admin.users.index') }}',
+                data: function (d) {
+                    d.role = $('#role-filter').val();
+                },
+            },
+            pageLength: 25,
+            lengthMenu: [10, 25, 50, 100],
+            order: [[0, 'asc']],
+            columns: [
+                { data: 'name', name: 'name' },
+                { data: 'email', name: 'email' },
+                { data: 'roles', name: 'roles', orderable: false, searchable: false },
+                { data: 'status', name: 'status', orderable: false, searchable: false },
+                { data: 'team', name: 'team', orderable: false, searchable: false },
+                { data: 'last_login_at', name: 'last_login_at' },
+                { data: 'action', name: 'action', orderable: false, searchable: false },
+            ],
+        });
+
+        $('#role-filter').on('change', function () {
+            usersTable.ajax.reload();
+        });
+    });
+</script>
+@endpush

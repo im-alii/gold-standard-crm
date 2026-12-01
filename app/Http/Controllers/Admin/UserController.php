@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Team;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
+use Yajra\DataTables\Facades\DataTables;
 
 class UserController extends Controller implements HasMiddleware
 {
@@ -21,25 +23,41 @@ class UserController extends Controller implements HasMiddleware
         return [new Middleware('permission:users.manage')];
     }
 
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
-        $roles = Role::orderBy('name')->get(['id', 'name']);
+        if ($request->ajax()) {
+            $query = User::query()
+                ->select(['id', 'name', 'email', 'team_id', 'status', 'last_login_at', 'created_at'])
+                ->with(['roles:id,name', 'team:id,name'])
+                ->when($request->filled('role'), function ($query) use ($request): void {
+                    $query->whereHas('roles', fn ($q) => $q->where('name', $request->input('role')));
+                });
 
-        $users = User::query()
-            ->select(['id', 'name', 'email', 'team_id', 'status', 'last_login_at', 'created_at'])
-            ->with(['roles:id,name', 'team:id,name'])
-            ->when($request->filled('search'), function ($query) use ($request): void {
-                $search = '%'.$request->input('search').'%';
-                $query->where(fn ($q) => $q->where('name', 'like', $search)->orWhere('email', 'like', $search));
-            })
-            ->when($request->filled('role'), function ($query) use ($request): void {
-                $query->whereHas('roles', fn ($q) => $q->where('name', $request->input('role')));
-            })
-            ->orderBy('name')
-            ->paginate(25)
-            ->withQueryString();
+            return DataTables::of($query)
+                ->editColumn('name', fn (User $user): string => '<strong>'.e($user->name).'</strong>')
+                ->addColumn('roles', fn (User $user): string => $user->roles
+                    ->map(fn ($role): string => '<span class="badge text-bg-secondary">'.e($role->name).'</span>')
+                    ->implode(' '))
+                ->addColumn('status', fn (User $user): string => $user->isSuspended()
+                    ? '<span class="badge text-bg-danger">suspended</span>'
+                    : '<span class="badge text-bg-success">active</span>')
+                ->addColumn('team', fn (User $user): string => e($user->team?->name ?? '—'))
+                ->editColumn('last_login_at', fn (User $user): string => $user->last_login_at?->format('Y-m-d H:i') ?? '—')
+                ->addColumn('action', function (User $user): string {
+                    $edit = '<a href="'.route('admin.users.edit', $user).'" class="badge text-bg-primary rounded-pill">Edit</a>';
+                    $label = $user->isSuspended() ? 'Reactivate' : 'Suspend';
+                    $toggle = '<form method="POST" action="'.route('admin.users.toggle-status', $user).'" class="d-inline">'.csrf_field().method_field('PATCH').'<button type="submit" class="btn btn-sm btn-outline-warning" onclick="return confirm(\''.$label.' '.e($user->name).'?\');">'.$label.'</button></form>';
+                    $delete = '<form method="POST" action="'.route('admin.users.destroy', $user).'" class="d-inline js-delete-form" data-delete-message="Delete user '.e($user->name).'?">'.csrf_field().method_field('DELETE').'<button type="submit" class="badge text-bg-danger rounded-pill border-0">Delete</button></form>';
 
-        return view('admin.roles-permissions.users.index', compact('users', 'roles'));
+                    return $edit.' '.$toggle.' '.$delete;
+                })
+                ->rawColumns(['name', 'roles', 'status', 'action'])
+                ->make(true);
+        }
+
+        return view('admin.roles-permissions.users.index', [
+            'roles' => Role::orderBy('name')->get(['id', 'name']),
+        ]);
     }
 
     public function create(): View

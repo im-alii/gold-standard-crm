@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -14,6 +15,7 @@ use Illuminate\View\View;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
+use Yajra\DataTables\Facades\DataTables;
 
 class RoleController extends Controller implements HasMiddleware
 {
@@ -36,19 +38,27 @@ class RoleController extends Controller implements HasMiddleware
             ->all();
     }
 
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
-        $roles = Role::query()
-            ->select(['id', 'name', 'guard_name', 'created_at'])
-            ->withCount(['users', 'permissions'])
-            ->when($request->filled('search'), function ($query) use ($request): void {
-                $query->where('name', 'like', '%'.$request->input('search').'%');
-            })
-            ->orderBy('name')
-            ->paginate(25)
-            ->withQueryString();
+        if ($request->ajax()) {
+            $query = Role::query()
+                ->select(['id', 'name', 'guard_name', 'created_at'])
+                ->withCount(['users', 'permissions']);
 
-        return view('admin.roles-permissions.roles.index', compact('roles'));
+            return DataTables::of($query)
+                ->editColumn('name', fn (Role $role): string => '<strong>'.e($role->name).'</strong>')
+                ->editColumn('created_at', fn (Role $role): ?string => $role->created_at?->format('Y-m-d'))
+                ->addColumn('action', function (Role $role): string {
+                    $edit = '<a href="'.route('admin.roles.edit', $role).'" class="badge text-bg-primary rounded-pill">Edit</a>';
+                    $delete = '<form method="POST" action="'.route('admin.roles.destroy', $role).'" class="d-inline js-delete-form" data-delete-message="Delete role '.e($role->name).'?">'.csrf_field().method_field('DELETE').'<button type="submit" class="badge text-bg-danger rounded-pill border-0">Delete</button></form>';
+
+                    return $edit.' '.$delete;
+                })
+                ->rawColumns(['name', 'action'])
+                ->make(true);
+        }
+
+        return view('admin.roles-permissions.roles.index');
     }
 
     public function create(): View
