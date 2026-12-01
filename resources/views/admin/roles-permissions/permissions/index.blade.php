@@ -15,7 +15,7 @@
             </div>
         </form>
         @foreach ($grouped as $group => $permissionsInGroup)
-            <div class="card card-primary card-outline">
+            <div class="card card-primary card-outline shadow-sm">
                 <div class="card-header">
                     <h3 class="card-title text-capitalize">{{ $group }}</h3>
                     <div class="card-tools">
