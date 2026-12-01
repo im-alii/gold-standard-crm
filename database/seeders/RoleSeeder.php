@@ -9,55 +9,56 @@ use Spatie\Permission\PermissionRegistrar;
 
 class RoleSeeder extends Seeder
 {
+    /** Roles seeded by Phase 0 — protected from deletion in the admin. */
+    public const CORE_ROLES = ['Owner', 'VP', 'LOA', 'Vendor', 'Retention Officer'];
+
+    /** Permissions seeded by Phase 0 — protected from rename/delete in the admin. */
+    public const CORE_PERMISSIONS = [
+        'transfers.create', 'transfers.view.own', 'transfers.view.all',
+        'queue.manage',
+        'policies.create', 'policies.view.own', 'policies.view.team', 'policies.view.all', 'policies.edit.own',
+        'retention.view.assigned', 'retention.call', 'retention.view.all',
+        'recovery.attempt', 'recovery.verify',
+        'commissions.view.own', 'commissions.view.team', 'commissions.view.all',
+        'commissions.configure', 'commissions.record_payment',
+        'users.manage', 'settings.manage', 'vendors.manage', 'reports.export',
+        'roles.manage', 'permissions.manage',
+    ];
+
     public function run(): void
     {
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        $permissions = [
-            // Transfers & queue
-            'transfers.create', 'transfers.view.own', 'transfers.view.all',
-            'queue.manage',
-            // Policies
-            'policies.create', 'policies.view.own', 'policies.view.team', 'policies.view.all', 'policies.edit.own',
-            // Retention
-            'retention.view.assigned', 'retention.call', 'retention.view.all',
-            // Chargeback rescue
-            'recovery.attempt', 'recovery.verify',
-            // Money
-            'commissions.view.own', 'commissions.view.team', 'commissions.view.all',
-            'commissions.configure', 'commissions.record_payment',
-            // Admin
-            'users.manage', 'settings.manage', 'vendors.manage', 'reports.export',
-        ];
-
-        foreach ($permissions as $permission) {
-            Permission::firstOrCreate(['name' => $permission]);
+        foreach (self::CORE_PERMISSIONS as $permission) {
+            Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
         }
 
-        $owner = Role::firstOrCreate(['name' => 'Owner']);
+        $owner = Role::firstOrCreate(['name' => 'Owner', 'guard_name' => 'web']);
         $owner->givePermissionTo(Permission::all());
 
-        $vp = Role::firstOrCreate(['name' => 'VP']);
+        $vp = Role::firstOrCreate(['name' => 'VP', 'guard_name' => 'web']);
         $vp->givePermissionTo([
             'policies.view.team', 'policies.view.own', 'policies.create',
             'commissions.view.team', 'commissions.view.own',
             'retention.view.all', 'transfers.view.all', 'reports.export',
         ]);
 
-        $loa = Role::firstOrCreate(['name' => 'LOA']);
+        $loa = Role::firstOrCreate(['name' => 'LOA', 'guard_name' => 'web']);
         $loa->givePermissionTo([
             'transfers.view.own', 'policies.create', 'policies.view.own', 'policies.edit.own',
             'commissions.view.own',
         ]);
 
-        $vendor = Role::firstOrCreate(['name' => 'Vendor']);
+        $vendor = Role::firstOrCreate(['name' => 'Vendor', 'guard_name' => 'web']);
         $vendor->givePermissionTo([
             'transfers.create', 'transfers.view.own',
         ]);
 
-        $retention = Role::firstOrCreate(['name' => 'Retention Officer']);
+        $retention = Role::firstOrCreate(['name' => 'Retention Officer', 'guard_name' => 'web']);
         $retention->givePermissionTo([
             'retention.view.assigned', 'retention.call', 'recovery.attempt',
         ]);
+
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
     }
 }

@@ -40,9 +40,6 @@
                     @if (Route::has('login'))
                         <li class="nav-item"><a class="nav-link" href="{{ route('login') }}">Login</a></li>
                     @endif
-                    @if (Route::has('register'))
-                        <li class="nav-item"><a class="nav-link" href="{{ route('register') }}">Register</a></li>
-                    @endif
                 @else
                     <li class="nav-item dropdown user-menu">
                         <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
@@ -85,6 +82,14 @@
                             <li class="nav-header">OWNER</li>
                             <li class="nav-item"><a href="{{ route('dashboard.owner') }}" class="nav-link"><i class="nav-icon bi bi-grid"></i><p>Command Center</p></a></li>
                         @endrole
+                        @canany(['users.manage', 'roles.manage', 'permissions.manage'])
+                            <li class="nav-header">ADMINISTRATION</li>
+                            <li class="nav-item">
+                                <a href="{{ route('admin.roles.index') }}" class="nav-link {{ request()->is('admin/*') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-shield-lock"></i><p>Roles &amp; Permissions</p>
+                                </a>
+                            </li>
+                        @endcanany
                         @role('Vendor')
                             <li class="nav-header">VENDOR</li>
                             <li class="nav-item"><a href="{{ route('dashboard.vendor') }}" class="nav-link"><i class="nav-icon bi bi-telephone-outbound"></i><p>Transfer Desk</p></a></li>
@@ -117,6 +122,12 @@
         </div>
         <div class="app-content">
             <div class="container-fluid">
+                @if (session('success'))
+                    <div class="alert alert-success" role="alert">{{ session('success') }}</div>
+                @endif
+                @if (session('error'))
+                    <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
+                @endif
                 @yield('content')
             </div>
         </div>

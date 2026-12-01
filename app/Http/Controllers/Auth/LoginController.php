@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller implements HasMiddleware
 {
@@ -40,5 +43,32 @@ class LoginController extends Controller implements HasMiddleware
             new Middleware('guest', except: ['logout']),
             new Middleware('auth', only: ['logout']),
         ];
+    }
+
+    /**
+     * Block suspended users before the password check, with a clear error.
+     */
+    protected function attemptLogin(Request $request): bool
+    {
+        $user = User::where('email', $request->input('email'))->first();
+
+        if ($user !== null && $user->isSuspended()) {
+            throw ValidationException::withMessages([
+                'email' => ['Your account has been suspended. Please contact the owner.'],
+            ]);
+        }
+
+        return $this->guard()->attempt(
+            $this->credentials($request),
+            $request->filled('remember')
+        );
+    }
+
+    /**
+     * Record the login time on every successful login.
+     */
+    protected function authenticated(Request $request, $user): void
+    {
+        $user->update(['last_login_at' => now()]);
     }
 }

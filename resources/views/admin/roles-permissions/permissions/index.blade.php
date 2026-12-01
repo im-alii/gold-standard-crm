@@ -1,0 +1,57 @@
+@extends('layouts.app')
+@section('page-title', 'Roles & Permissions')
+@section('content')
+@include('admin.roles-permissions._tabs', ['activeTab' => 'permissions'])
+<div class="card card-gold">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="card-title">Permissions</h3>
+        <a href="{{ route('admin.permissions.create') }}" class="btn btn-gold btn-sm">New Permission</a>
+    </div>
+    <div class="card-body">
+        <form method="GET" action="{{ route('admin.permissions.index') }}" class="mb-3">
+            <div class="input-group" style="max-width: 400px;">
+                <input type="text" name="search" class="form-control" placeholder="Search permissions…" value="{{ request('search') }}">
+                <button class="btn btn-gold" type="submit">Search</button>
+            </div>
+        </form>
+        @foreach ($grouped as $group => $permissionsInGroup)
+            <h5 class="text-capitalize mt-3">{{ $group }}</h5>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr><th>Name</th><th>Guard</th><th>Roles using it</th><th>Created</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($permissionsInGroup as $permission)
+                            <tr>
+                                <td>
+                                    <code>{{ $permission->name }}</code>
+                                    @if (in_array($permission->name, $corePermissions, true))
+                                        <span class="badge text-bg-secondary">core</span>
+                                    @endif
+                                </td>
+                                <td>{{ $permission->guard_name }}</td>
+                                <td>{{ $permission->roles_count }}</td>
+                                <td>{{ $permission->created_at?->format('Y-m-d') }}</td>
+                                <td>
+                                    <a href="{{ route('admin.permissions.edit', $permission) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                    <form method="POST" action="{{ route('admin.permissions.destroy', $permission) }}" class="d-inline"
+                                          onsubmit="return confirm('Delete permission {{ $permission->name }}?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endforeach
+        @if ($permissions->isEmpty())
+            <p class="text-muted">No permissions found.</p>
+        @endif
+        {{ $permissions->links() }}
+    </div>
+</div>
+@endsection

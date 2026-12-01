@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -8,9 +11,11 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Auth::routes();
+// Public registration is disabled: users are created by the Owner in
+// Admin > Roles & Permissions > Users. Password reset stays enabled.
+Auth::routes(['register' => false, 'verify' => false]);
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/home', [DashboardController::class, 'index'])->name('home');
 
     Route::get('/dashboard/owner', [DashboardController::class, 'owner'])
@@ -23,4 +28,16 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('role:VP')->name('dashboard.vp');
     Route::get('/dashboard/retention', [DashboardController::class, 'retention'])
         ->middleware('role:Retention Officer')->name('dashboard.retention');
+
+    // Roles & Permissions admin (Owner only in practice — Owner holds
+    // users.manage, roles.manage and permissions.manage).
+    Route::middleware('permission:users.manage|roles.manage|permissions.manage')
+        ->prefix('admin')->name('admin.')->group(function () {
+            Route::get('/', fn () => redirect()->route('admin.roles.index'))->name('index');
+            Route::resource('roles', RoleController::class)->except(['show']);
+            Route::resource('permissions', PermissionController::class)->except(['show']);
+            Route::resource('users', UserController::class)->except(['show']);
+            Route::patch('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])
+                ->name('users.toggle-status');
+        });
 });
