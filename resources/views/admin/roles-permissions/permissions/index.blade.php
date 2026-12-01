@@ -5,7 +5,7 @@
 <div class="card card-gold">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h3 class="card-title">Permissions</h3>
-        <a href="{{ route('admin.permissions.create') }}" class="btn btn-gold btn-sm">New Permission</a>
+        <a href="{{ route('admin.permissions.create') }}" class="btn btn-primary btn-sm">New Permission</a>
     </div>
     <div class="card-body">
         <form method="GET" action="{{ route('admin.permissions.index') }}" class="mb-3">
