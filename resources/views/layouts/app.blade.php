@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ config('app.name', 'The Gold Standard') }}</title>
+    <link rel="dns-prefetch" href="//fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=Nunito" rel="stylesheet">
+    {{-- Bootstrap 5.3 + AdminLTE 4 (free, MIT) via CDN; Gold Standard theme below. --}}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4/dist/css/adminlte.min.css">
+    <style>
+        :root { --gs-gold: #c9a227; --gs-gold-dark: #a8861d; }
+        .brand-text, .app-sidebar .nav-link.active { color: var(--gs-gold) !important; }
+        .btn-gold { background-color: var(--gs-gold); border-color: var(--gs-gold-dark); color: #1a1a1a; font-weight: 600; }
+        .btn-gold:hover { background-color: var(--gs-gold-dark); color: #fff; }
+        .text-gold { color: var(--gs-gold) !important; }
+        .card-gold { border-top: 3px solid var(--gs-gold); }
+    </style>
+    @stack('styles')
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<div class="app-wrapper">
+    <nav class="app-header navbar navbar-expand bg-body">
+        <div class="container-fluid">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
+                        <i class="bi bi-list"></i>
+                    </a>
+                </li>
+                <li class="nav-item d-none d-md-block">
+                    <a href="{{ route('home') }}" class="nav-link">Home</a>
+                </li>
+            </ul>
+            <ul class="navbar-nav ms-auto">
+                @guest
+                    @if (Route::has('login'))
+                        <li class="nav-item"><a class="nav-link" href="{{ route('login') }}">Login</a></li>
+                    @endif
+                    @if (Route::has('register'))
+                        <li class="nav-item"><a class="nav-link" href="{{ route('register') }}">Register</a></li>
+                    @endif
+                @else
+                    <li class="nav-item dropdown user-menu">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <span class="d-none d-md-inline">{{ Auth::user()->name }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="{{ route('logout') }}"
+                                   onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                                    Logout
+                                </a>
+                                <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+                                    @csrf
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                @endguest
+            </ul>
+        </div>
+    </nav>
+
+    <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+        <div class="sidebar-brand">
+            <a href="{{ route('home') }}" class="brand-link">
+                <span class="brand-text">The Gold Standard</span>
+            </a>
+        </div>
+        <div class="sidebar-wrapper">
+            <nav class="mt-2">
+                <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu">
+                    <li class="nav-item">
+                        <a href="{{ route('home') }}" class="nav-link">
+                            <i class="nav-icon bi bi-speedometer2"></i>
+                            <p>Dashboard</p>
+                        </a>
+                    </li>
+                    @auth
+                        @role('Owner')
+                            <li class="nav-header">OWNER</li>
+                            <li class="nav-item"><a href="{{ route('dashboard.owner') }}" class="nav-link"><i class="nav-icon bi bi-grid"></i><p>Command Center</p></a></li>
+                        @endrole
+                        @role('Vendor')
+                            <li class="nav-header">VENDOR</li>
+                            <li class="nav-item"><a href="{{ route('dashboard.vendor') }}" class="nav-link"><i class="nav-icon bi bi-telephone-outbound"></i><p>Transfer Desk</p></a></li>
+                        @endrole
+                        @role('LOA')
+                            <li class="nav-header">CLOSER</li>
+                            <li class="nav-item"><a href="{{ route('dashboard.closer') }}" class="nav-link"><i class="nav-icon bi bi-headset"></i><p>Workstation</p></a></li>
+                        @endrole
+                        @role('VP')
+                            <li class="nav-header">TEAM LEAD</li>
+                            <li class="nav-item"><a href="{{ route('dashboard.vp') }}" class="nav-link"><i class="nav-icon bi bi-people"></i><p>Team Desk</p></a></li>
+                        @endrole
+                        @role('Retention Officer')
+                            <li class="nav-header">RETENTION</li>
+                            <li class="nav-item"><a href="{{ route('dashboard.retention') }}" class="nav-link"><i class="nav-icon bi bi-telephone-inbound"></i><p>Retention Queue</p></a></li>
+                        @endrole
+                    @endauth
+                </ul>
+            </nav>
+        </div>
+    </aside>
+
+    <main class="app-main">
+        <div class="app-content-header">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-sm-6"><h3 class="mb-0">@yield('page-title', 'Dashboard')</h3></div>
+                </div>
+            </div>
+        </div>
+        <div class="app-content">
+            <div class="container-fluid">
+                @yield('content')
+            </div>
+        </div>
+    </main>
+
+    <footer class="app-footer">
+        <strong>The Gold Standard</strong> — Insurance Sales CRM, Phase 1.
+        <div class="float-end d-none d-sm-inline">Laravel {{ app()->version() }}</div>
+    </footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@4/dist/js/adminlte.min.js"></script>
+@stack('scripts')
+</body>
+</html>
