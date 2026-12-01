@@ -125,7 +125,7 @@ class SidebarTest extends TestCase
         $response->assertSee('mouseleave', false);
     }
 
-    public function test_active_sidebar_tab_uses_light_background_and_dark_text(): void
+    public function test_parent_tab_is_blue_and_sub_tab_is_white_when_active(): void
     {
         $owner = User::where('email', 'owner@example.test')->firstOrFail();
 
@@ -133,8 +133,10 @@ class SidebarTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('nav-link active', false);
-        $response->assertSee('.app-sidebar .nav-link.active', false);
+        $response->assertSee('.app-sidebar .sidebar-menu > .nav-item > .nav-link.active', false);
+        $response->assertSee('background-color: #0d6efd', false);
+        $response->assertSee('.app-sidebar .nav-treeview .nav-link.active', false);
         $response->assertSee('background-color: #f8f9fa', false);
-        $response->assertDontSee('.app-sidebar .nav-link.active { color: var(--gs-gold)', false);
+        $response->assertDontSee('.app-sidebar .nav-link.active { background-color: #f8f9fa', false);
     }
 }

@@ -14,7 +14,8 @@
         :root { --gs-gold: #c9a227; --gs-gold-dark: #a8861d; }
         body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
         .brand-text { color: var(--gs-gold) !important; }
-        .app-sidebar .nav-link.active { background-color: #f8f9fa !important; color: #212529 !important; border-radius: .375rem; }
+        .app-sidebar .sidebar-menu > .nav-item > .nav-link.active { background-color: #0d6efd !important; color: #fff !important; border-radius: .375rem; }
+        .app-sidebar .nav-treeview .nav-link.active { background-color: #f8f9fa !important; color: #212529 !important; border-radius: .375rem; }
         .sidebar-brand .brand-link { display: flex; align-items: center; gap: .5rem; }
         .sidebar-brand .brand-link .bi-gem { font-size: 1.5rem; }
         .btn-gold { background-color: var(--gs-gold); border-color: var(--gs-gold-dark); color: #1a1a1a; font-weight: 600; }
