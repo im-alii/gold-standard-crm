@@ -113,7 +113,7 @@
                                     @can('roles.manage')
                                         <li class="nav-item">
                                             <a href="{{ route('admin.roles.index') }}" class="nav-link {{ request()->is('admin/roles*') ? 'active' : '' }}">
-                                                <i class="nav-icon bi bi-person-gear"></i>
+                                                <i class="nav-icon bi bi-circle"></i>
                                                 <p>Roles</p>
                                             </a>
                                         </li>
@@ -121,7 +121,7 @@
                                     @can('permissions.manage')
                                         <li class="nav-item">
                                             <a href="{{ route('admin.permissions.index') }}" class="nav-link {{ request()->is('admin/permissions*') ? 'active' : '' }}">
-                                                <i class="nav-icon bi bi-key"></i>
+                                                <i class="nav-icon bi bi-circle"></i>
                                                 <p>Permissions</p>
                                             </a>
                                         </li>
@@ -129,7 +129,7 @@
                                     @can('users.manage')
                                         <li class="nav-item">
                                             <a href="{{ route('admin.users.index') }}" class="nav-link {{ request()->is('admin/users*') ? 'active' : '' }}">
-                                                <i class="nav-icon bi bi-people"></i>
+                                                <i class="nav-icon bi bi-circle"></i>
                                                 <p>Users</p>
                                             </a>
                                         </li>
@@ -239,6 +239,33 @@
             }
         });
     });
+
+    // Sidebar treeview: show the submenu on hover too (AdminLTE only toggles on click).
+    // The menu stays open while a sub-tab is active, even after the mouse leaves.
+    // Hover handlers only run on devices with a real hover capability, so touch
+    // devices keep AdminLTE's click-to-toggle behaviour.
+    if (window.matchMedia('(hover: hover)').matches) {
+        document.querySelectorAll('.sidebar-menu .nav-item').forEach(function (item) {
+            const submenu = item.querySelector(':scope > .nav-treeview');
+            if (!submenu) {
+                return;
+            }
+            const link = item.querySelector(':scope > .nav-link');
+            item.addEventListener('mouseenter', function () {
+                item.classList.add('menu-open');
+                submenu.style.display = 'block';
+                link?.setAttribute('aria-expanded', 'true');
+            });
+            item.addEventListener('mouseleave', function () {
+                if (item.querySelector('.nav-treeview .nav-link.active')) {
+                    return;
+                }
+                item.classList.remove('menu-open');
+                submenu.style.display = 'none';
+                link?.setAttribute('aria-expanded', 'false');
+            });
+        });
+    }
 </script>
 @stack('scripts')
 </body>

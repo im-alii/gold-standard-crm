@@ -108,4 +108,18 @@ class SidebarTest extends TestCase
         $response->assertSee('nav-treeview', false);
         $response->assertDontSee('menu-open', false);
     }
+
+    public function test_sidebar_treeview_children_use_circle_icons_and_hover_script_is_present(): void
+    {
+        $owner = User::where('email', 'owner@example.test')->firstOrFail();
+
+        $response = $this->actingAs($owner)->get('/admin/roles');
+
+        $response->assertOk();
+        $response->assertSee('bi bi-circle', false);
+        $response->assertDontSee('bi-person-gear', false);
+        $response->assertSee('(hover: hover)', false);
+        $response->assertSee('mouseenter', false);
+        $response->assertSee('mouseleave', false);
+    }
 }
