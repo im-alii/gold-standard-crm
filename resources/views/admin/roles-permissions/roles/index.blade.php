@@ -5,7 +5,7 @@
 <div class="card card-gold">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h3 class="card-title">Roles</h3>
-        <a href="{{ route('admin.roles.create') }}" class="badge badge-gold rounded-pill">New Role</a>
+        <a href="{{ route('admin.roles.create') }}" class="btn btn-gold btn-sm">New Role</a>
     </div>
     <div class="card-body">
         <form method="GET" action="{{ route('admin.roles.index') }}" class="mb-3">

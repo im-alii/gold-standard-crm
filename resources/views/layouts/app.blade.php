@@ -18,7 +18,6 @@
         .btn-gold:hover { background-color: var(--gs-gold-dark); color: #fff; }
         .text-gold { color: var(--gs-gold) !important; }
         .card-gold { border-top: 3px solid var(--gs-gold); }
-        .badge-gold { background-color: var(--gs-gold); color: #1a1a1a; }
         a.badge { text-decoration: none; }
         button.badge { cursor: pointer; }
     </style>

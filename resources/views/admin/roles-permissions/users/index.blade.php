@@ -5,7 +5,7 @@
 <div class="card card-gold">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h3 class="card-title">Users</h3>
-        <a href="{{ route('admin.users.create') }}" class="badge badge-gold rounded-pill">New User</a>
+        <a href="{{ route('admin.users.create') }}" class="btn btn-gold btn-sm">New User</a>
     </div>
     <div class="card-body">
         <form method="GET" action="{{ route('admin.users.index') }}" class="mb-3">
@@ -55,7 +55,7 @@
                                 <form method="POST" action="{{ route('admin.users.toggle-status', $user) }}" class="d-inline">
                                     @csrf
                                     @method('PATCH')
-                                    <button type="submit" class="badge {{ $user->isSuspended() ? 'text-bg-success' : 'text-bg-warning' }} rounded-pill border-0"
+                                    <button type="submit" class="btn btn-sm btn-outline-warning"
                                             onclick="return confirm('{{ $user->isSuspended() ? 'Reactivate' : 'Suspend' }} {{ $user->name }}?');">
                                         {{ $user->isSuspended() ? 'Reactivate' : 'Suspend' }}
                                     </button>
