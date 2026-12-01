@@ -43,8 +43,8 @@
                                         <td>{{ $permission->created_at?->format('Y-m-d') }}</td>
                                         <td>
                                             <a href="{{ route('admin.permissions.edit', $permission) }}" class="badge text-bg-primary rounded-pill">Edit</a>
-                                            <form method="POST" action="{{ route('admin.permissions.destroy', $permission) }}" class="d-inline"
-                                                  onsubmit="return confirm('Delete permission {{ $permission->name }}?');">
+                                            <form method="POST" action="{{ route('admin.permissions.destroy', $permission) }}" class="d-inline js-delete-form"
+                                                  data-delete-message="Delete permission {{ $permission->name }}?">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="badge text-bg-danger rounded-pill border-0">Delete</button>

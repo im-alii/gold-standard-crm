@@ -60,8 +60,8 @@
                                         {{ $user->isSuspended() ? 'Reactivate' : 'Suspend' }}
                                     </button>
                                 </form>
-                                <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="d-inline"
-                                      onsubmit="return confirm('Delete user {{ $user->name }}?');">
+                                <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="d-inline js-delete-form"
+                                      data-delete-message="Delete user {{ $user->name }}?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="badge text-bg-danger rounded-pill border-0">Delete</button>

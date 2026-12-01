@@ -29,8 +29,8 @@
                             <td>{{ $role->created_at?->format('Y-m-d') }}</td>
                             <td>
                                 <a href="{{ route('admin.roles.edit', $role) }}" class="badge text-bg-primary rounded-pill">Edit</a>
-                                <form method="POST" action="{{ route('admin.roles.destroy', $role) }}" class="d-inline"
-                                      onsubmit="return confirm('Delete role {{ $role->name }}?');">
+                                <form method="POST" action="{{ route('admin.roles.destroy', $role) }}" class="d-inline js-delete-form"
+                                      data-delete-message="Delete role {{ $role->name }}?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="badge text-bg-danger rounded-pill border-0">Delete</button>
