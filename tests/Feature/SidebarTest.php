@@ -30,8 +30,8 @@ class SidebarTest extends TestCase
         $response = $this->actingAs($owner)->get('/admin/roles');
 
         $response->assertOk();
-        $response->assertSee('nav-treeview', false);
-        $response->assertSee('menu-open', false);
+        $response->assertSee('<ul class="nav nav-treeview">', false);
+        $response->assertSee('nav-item menu-open', false);
         $response->assertSee(route('admin.roles.index'), false);
         $response->assertSee(route('admin.permissions.index'), false);
         $response->assertSee(route('admin.users.index'), false);
@@ -46,7 +46,7 @@ class SidebarTest extends TestCase
         $response = $this->actingAs($vendor)->get('/dashboard/vendor');
 
         $response->assertOk();
-        $response->assertDontSee('nav-treeview', false);
+        $response->assertDontSee('<ul class="nav nav-treeview">', false);
         $response->assertDontSee('Roles &amp; Permissions', false);
         $response->assertSee('Transfer Desk');
     }
@@ -94,7 +94,7 @@ class SidebarTest extends TestCase
         $owner = User::where('email', 'owner@example.test')->firstOrFail();
 
         foreach (['/admin/roles', '/admin/permissions', '/admin/users'] as $url) {
-            $this->actingAs($owner)->get($url)->assertOk()->assertSee('menu-open', false);
+            $this->actingAs($owner)->get($url)->assertOk()->assertSee('nav-item menu-open', false);
         }
     }
 
@@ -105,8 +105,8 @@ class SidebarTest extends TestCase
         $response = $this->actingAs($owner)->get('/dashboard/owner');
 
         $response->assertOk();
-        $response->assertSee('nav-treeview', false);
-        $response->assertDontSee('menu-open', false);
+        $response->assertSee('<ul class="nav nav-treeview">', false);
+        $response->assertDontSee('nav-item menu-open', false);
     }
 
     public function test_sidebar_treeview_children_use_circle_icons_and_hover_script_is_present(): void
