@@ -207,4 +207,18 @@ class RolesPermissionsTest extends TestCase
             ->assertRedirect('/admin/users');
         $this->assertFalse($agent->fresh()->isSuspended());
     }
+
+    public function test_permissions_pagination_uses_bootstrap_markup(): void
+    {
+        Permission::create(['name' => 'test.pagination', 'guard_name' => 'web']);
+
+        $this->actingAs($this->owner())->get('/admin/permissions')
+            ->assertOk()
+            ->assertSee('class="pagination"', false)
+            ->assertDontSee('Pagination Navigation', false);
+
+        $this->actingAs($this->owner())->get('/admin/permissions?page=2')
+            ->assertOk()
+            ->assertSee('test.pagination');
+    }
 }
