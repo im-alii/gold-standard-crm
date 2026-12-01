@@ -1,58 +1,63 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# The Gold Standard — Insurance Sales CRM (Phase 1)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Laravel 13 (PHP 8.3) build of the Insurance Sales CRM spec v3.0 (23 Nov 2026),
+owner Bonn Jean Karlot Caro Quiroz. Live warm transfers from lead vendors to
+licensed agents via one shared DID, per-agent back-to-back queues, policy /
+carrier tracking, retention, chargeback rescue, and an owner command center.
 
-## About Laravel
+## Phase 0 — done (2026-12-01)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Laravel scaffold + Bootstrap 5.3 / AdminLTE 4 layout (CDN) with the Gold
+  Standard theme (dark sidebar, gold accent). No paid template.
+- Auth (Laravel UI, Bootstrap) + 5 roles via Spatie Permission, enforced at
+  route/middleware level with query-level scoping in the dashboards:
+  Owner, VP, LOA Closer, Lead Vendor, Retention Officer.
+- 29 migrations (19 CRM tables from the spec + permission/default tables):
+  `php artisan migrate --seed` builds the whole database from scratch.
+  Verified on SQLite here; production target is MySQL 8 (see `.env.example`).
+- Seeders: 5 roles + permissions, 6 test users (below), demo carrier/product,
+  vendor, team, 2 licensed agents (TX), owner settings (queue capacity 2,
+  max wait 5 min).
+- Telephony layer stubbed: `TelephonyProviderInterface` + `NullTelephonyProvider`
+  (demo mode only — walks the transfer legs in the database, places no real
+  call). M0 still needs Twilio or Telnyx + a real DID + vendor-dialer access.
+- 6 feature tests, all passing (`php artisan test`): each role lands on its
+  own dashboard, a role cannot open another role's dashboard, guests go to login.
+- Live smoke-tested: login page 200, owner login works, owner dashboard 200.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Run it
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+cp .env.example .env   # set DB_CONNECTION=mysql for MySQL 8, or sqlite for local dev
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Test logins (password for all: `password`):
 
-## Contributing
+| Role | Email |
+| --- | --- |
+| Owner | owner@example.test |
+| VP | vp@example.test |
+| LOA agent | agent1@example.test / agent2@example.test |
+| Vendor | vendor@example.test |
+| Retention Officer | retention@example.test |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Honest limits
 
-## Code of Conduct
+- No real phone calls yet. `TELEPHONY_PROVIDER=null` is demo mode only.
+  The M0 proof (2 concurrent live warm transfers + a 3rd call queued behind a
+  busy agent) needs Bonn / the vendor to answer 3 questions first: what dialer
+  vendors use and whether it exposes SIP/API; who owns the telephony account
+  and shared DID; Twilio or Telnyx (recommend Telnyx on cost if no preference).
+- `.env` is never committed; only `.env.example` is. Database is built only
+  through migrations + seeders — never manual phpMyAdmin tables.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Next
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- M0 telephony proof (blocked on the 3 questions above).
+- M1 Calling + Roles: Vendor Transfer Desk, Closer Workstation, live status,
+  Transfer Now / Add to Queue, FIFO queue + reservation lock, screen-pop,
+  call logs, OneTimeSecret.
+- M2 Policy + Retention, M3 Money + Owner/VP, M4 Hardening + Launch.
