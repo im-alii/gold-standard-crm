@@ -13,7 +13,8 @@
     <style>
         :root { --gs-gold: #c9a227; --gs-gold-dark: #a8861d; }
         body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-        .brand-text, .app-sidebar .nav-link.active { color: var(--gs-gold) !important; }
+        .brand-text { color: var(--gs-gold) !important; }
+        .app-sidebar .nav-link.active { background-color: #f8f9fa !important; color: #212529 !important; border-radius: .375rem; }
         .sidebar-brand .brand-link { display: flex; align-items: center; gap: .5rem; }
         .sidebar-brand .brand-link .bi-gem { font-size: 1.5rem; }
         .btn-gold { background-color: var(--gs-gold); border-color: var(--gs-gold-dark); color: #1a1a1a; font-weight: 600; }
@@ -113,7 +114,7 @@
                                     @can('roles.manage')
                                         <li class="nav-item">
                                             <a href="{{ route('admin.roles.index') }}" class="nav-link {{ request()->is('admin/roles*') ? 'active' : '' }}">
-                                                <i class="nav-icon bi bi-circle"></i>
+                                                <i class="nav-icon bi bi-person-gear"></i>
                                                 <p>Roles</p>
                                             </a>
                                         </li>
@@ -121,7 +122,7 @@
                                     @can('permissions.manage')
                                         <li class="nav-item">
                                             <a href="{{ route('admin.permissions.index') }}" class="nav-link {{ request()->is('admin/permissions*') ? 'active' : '' }}">
-                                                <i class="nav-icon bi bi-circle"></i>
+                                                <i class="nav-icon bi bi-key"></i>
                                                 <p>Permissions</p>
                                             </a>
                                         </li>
@@ -129,7 +130,7 @@
                                     @can('users.manage')
                                         <li class="nav-item">
                                             <a href="{{ route('admin.users.index') }}" class="nav-link {{ request()->is('admin/users*') ? 'active' : '' }}">
-                                                <i class="nav-icon bi bi-circle"></i>
+                                                <i class="nav-icon bi bi-people"></i>
                                                 <p>Users</p>
                                             </a>
                                         </li>

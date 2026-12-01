@@ -109,17 +109,32 @@ class SidebarTest extends TestCase
         $response->assertDontSee('nav-item menu-open', false);
     }
 
-    public function test_sidebar_treeview_children_use_circle_icons_and_hover_script_is_present(): void
+    public function test_sidebar_treeview_children_use_related_icons_and_hover_script_is_present(): void
     {
         $owner = User::where('email', 'owner@example.test')->firstOrFail();
 
         $response = $this->actingAs($owner)->get('/admin/roles');
 
         $response->assertOk();
-        $response->assertSee('bi bi-circle', false);
-        $response->assertDontSee('bi-person-gear', false);
+        $response->assertSee('bi bi-person-gear', false);
+        $response->assertSee('bi bi-key', false);
+        $response->assertSee('bi bi-people', false);
+        $response->assertDontSee('bi bi-circle', false);
         $response->assertSee('(hover: hover)', false);
         $response->assertSee('mouseenter', false);
         $response->assertSee('mouseleave', false);
+    }
+
+    public function test_active_sidebar_tab_uses_light_background_and_dark_text(): void
+    {
+        $owner = User::where('email', 'owner@example.test')->firstOrFail();
+
+        $response = $this->actingAs($owner)->get('/admin/roles');
+
+        $response->assertOk();
+        $response->assertSee('nav-link active', false);
+        $response->assertSee('.app-sidebar .nav-link.active', false);
+        $response->assertSee('background-color: #f8f9fa', false);
+        $response->assertDontSee('.app-sidebar .nav-link.active { color: var(--gs-gold)', false);
     }
 }
