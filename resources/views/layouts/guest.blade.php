@@ -12,6 +12,20 @@
     <style>
         :root { --gs-gold: #c9a227; --gs-gold-dark: #a8861d; }
         body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+        /* Full-screen wallpaper background on every auth page (login,
+           register, forgot/reset password): covers any screen size,
+           centered, with a dark overlay so the white card stays readable. */
+        body.login-page {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url("{{ asset('images/auth-background.jpg') }}");
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+        @media (max-width: 768px) {
+            body.login-page { background-attachment: scroll; }
+        }
         .brand-text { color: var(--gs-gold) !important; }
         .btn-gold { background-color: var(--gs-gold); border-color: var(--gs-gold-dark); color: #1a1a1a; font-weight: 600; }
         .btn-gold:hover { background-color: var(--gs-gold-dark); color: #fff; }
