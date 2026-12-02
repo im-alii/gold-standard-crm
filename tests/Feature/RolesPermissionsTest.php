@@ -6,6 +6,7 @@ use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\TestUsersSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -194,6 +195,56 @@ class RolesPermissionsTest extends TestCase
 
         $user = User::where('email', 'newagent@example.test')->firstOrFail();
         $this->assertTrue($user->hasRole('LOA'));
+    }
+
+    public function test_creating_a_user_saves_the_text_password(): void
+    {
+        $response = $this->actingAs($this->owner())->post('/admin/users', [
+            'name' => 'New Agent',
+            'email' => 'textpass@example.test',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'status' => 'active',
+            'roles' => ['LOA'],
+        ]);
+
+        $response->assertRedirect('/admin/users');
+
+        $user = User::where('email', 'textpass@example.test')->firstOrFail();
+        $this->assertSame('password123', $user->password_text);
+        $this->assertTrue(Hash::check('password123', $user->password));
+    }
+
+    public function test_updating_a_user_without_a_password_keeps_the_text_password(): void
+    {
+        $agent = User::where('email', 'agent1@example.test')->firstOrFail();
+
+        $this->actingAs($this->owner())->put("/admin/users/{$agent->id}", [
+            'name' => 'Agent One',
+            'email' => 'agent1@example.test',
+            'status' => 'active',
+            'roles' => ['LOA'],
+        ])->assertRedirect('/admin/users');
+
+        $this->assertSame('password', $agent->fresh()->password_text);
+    }
+
+    public function test_updating_a_user_with_a_new_password_updates_the_text_password(): void
+    {
+        $agent = User::where('email', 'agent1@example.test')->firstOrFail();
+
+        $this->actingAs($this->owner())->put("/admin/users/{$agent->id}", [
+            'name' => 'Agent One',
+            'email' => 'agent1@example.test',
+            'password' => 'newpass456',
+            'password_confirmation' => 'newpass456',
+            'status' => 'active',
+            'roles' => ['LOA'],
+        ])->assertRedirect('/admin/users');
+
+        $fresh = $agent->fresh();
+        $this->assertSame('newpass456', $fresh->password_text);
+        $this->assertTrue(Hash::check('newpass456', $fresh->password));
     }
 
     public function test_owner_cannot_delete_themselves_or_the_seeded_owner(): void

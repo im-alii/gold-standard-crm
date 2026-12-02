@@ -6,6 +6,7 @@ use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\TestUsersSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
@@ -107,6 +108,25 @@ class AuthTest extends TestCase
         $this->get(route('password.reset', ['token' => $token, 'email' => $owner->email]))
             ->assertOk()
             ->assertSee('Reset Password');
+    }
+
+    public function test_password_reset_also_updates_the_text_password(): void
+    {
+        $owner = User::where('email', 'owner@example.test')->firstOrFail();
+        $token = Password::broker()->createToken($owner);
+
+        $response = $this->post('/password/reset', [
+            'token' => $token,
+            'email' => 'owner@example.test',
+            'password' => 'resetpass789',
+            'password_confirmation' => 'resetpass789',
+        ]);
+
+        $response->assertRedirect('/home');
+
+        $fresh = $owner->fresh();
+        $this->assertSame('resetpass789', $fresh->password_text);
+        $this->assertTrue(Hash::check('resetpass789', $fresh->password));
     }
 
     public function test_guests_are_sent_to_login(): void

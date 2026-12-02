@@ -84,6 +84,7 @@ class UserController extends Controller implements HasMiddleware
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
+            'password_text' => $validated['password'],
             'status' => $validated['status'],
             'team_id' => $validated['team_id'] ?? null,
         ]);
@@ -133,6 +134,7 @@ class UserController extends Controller implements HasMiddleware
 
         if (! empty($validated['password'])) {
             $data['password'] = Hash::make($validated['password']);
+            $data['password_text'] = $validated['password'];
         }
 
         $user->update($data);

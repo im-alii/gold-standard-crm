@@ -83,5 +83,14 @@ class TestUsersSeeder extends Seeder
         OwnerSetting::firstOrCreate(['key' => 'queue_max_wait_minutes'], ['value' => '5']);
         OwnerSetting::firstOrCreate(['key' => 'shared_did'], ['value' => '']);
         OwnerSetting::firstOrCreate(['key' => 'telephony_provider'], ['value' => 'null']);
+
+        // Seeded demo accounts all use the password 'password': keep their
+        // password_text in sync, but never overwrite a value already set.
+        User::whereNull('password_text')
+            ->whereIn('email', [
+                'owner@example.test', 'vp@example.test', 'agent1@example.test',
+                'agent2@example.test', 'vendor@example.test', 'retention@example.test',
+            ])
+            ->update(['password_text' => 'password']);
     }
 }
