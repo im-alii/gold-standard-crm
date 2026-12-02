@@ -7,6 +7,7 @@ use App\Models\CallLog;
 use App\Models\Lead;
 use App\Models\QueueEntry;
 use App\Models\Transfer;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -41,23 +42,33 @@ class TransferService
             ->exists();
     }
 
+    /** True when the agent is on a live call (ringing/answered/joined).
+     *  A queued 'reserved' transfer does not count — it IS the queue. */
+    public function hasLiveCall(Agent $agent): bool
+    {
+        return Transfer::where('agent_id', $agent->id)
+            ->whereIn('status', ['ringing', 'answered', 'joined'])
+            ->exists();
+    }
+
     /**
      * Reserve an agent for a lead. $type is 'direct' (Transfer Now) or
      * 'queued' (Add to Queue). The caller must already have checked the
      * lead belongs to this vendor. Creates a fresh OneTimeSecret for the
      * transfer and opens a call-log row. The agent is NOT dialled here:
-     * the vendor calls the shared DID next and the inbound webhook
-     * bridges the call (see TwilioWebhookController).
+     * for a direct transfer the caller dials next (TransferController
+     * calls dialAgent, which transfers the fronter's live VICIdial
+     * call); a queued transfer is dialled when promoted.
      *
      * @return array{transfer: Transfer, secret: array{secret_identifier: string, receipt_identifier: string, url: string}|null}
      */
-    public function createTransfer(Lead $lead, Agent $agent, string $type): array
+    public function createTransfer(Lead $lead, Agent $agent, string $type, ?User $initiatedBy = null): array
     {
         if (! in_array($type, ['direct', 'queued'], true)) {
             throw new RuntimeException('Unknown transfer type: '.$type);
         }
 
-        return DB::transaction(function () use ($lead, $agent, $type) {
+        return DB::transaction(function () use ($lead, $agent, $type, $initiatedBy) {
             // Row lock: two vendors racing for the same agent serialize
             // here, so only the first reservation wins (M0 demo rule 2).
             $lockedAgent = Agent::whereKey($agent->id)->lockForUpdate()->firstOrFail();
@@ -81,8 +92,11 @@ class TransferService
             $transfer = Transfer::create([
                 'lead_id' => $lead->id,
                 'vendor_id' => $lead->vendor_id,
+                'vendor_user_id' => $initiatedBy?->id,
                 'agent_id' => $lockedAgent->id,
-                'shared_did' => TwilioConfig::sharedDid() ?? config('telephony.shared_did'),
+                // VICIdial routes by in-group, not by a shared DID in
+                // the CRM, so there is no DID to store on the transfer.
+                'shared_did' => null,
                 'status' => 'reserved',
                 'reserved_at' => now(),
             ]);
@@ -97,7 +111,7 @@ class TransferService
                 'vendor_id' => $transfer->vendor_id,
                 'agent_id' => $transfer->agent_id,
                 'team_id' => $lockedAgent->team_id,
-                'direction' => 'inbound',
+                'direction' => 'outbound',
                 'status' => 'reserved',
                 'transfer_type' => $type,
                 'onetime_secret_receipt' => $secret['receipt_identifier'] ?? null,
@@ -124,9 +138,9 @@ class TransferService
     }
 
     /**
-     * Dial the agent for a transfer whose vendor leg has arrived at the
-     * shared DID (or a queued transfer being promoted). Marks the agent
-     * On Call and the transfer ringing. Throws on provider failure.
+     * Transfer the fronter's live call to the reserved agent (or a
+     * queued transfer being promoted). Marks the agent On Call and the
+     * transfer ringing. Throws on provider failure.
      */
     public function dialAgent(Transfer $transfer): array
     {
@@ -144,7 +158,7 @@ class TransferService
         $transfer->update(['status' => 'ringing']);
 
         CallLog::where('transfer_id', $transfer->id)
-            ->update(['status' => 'ringing', 'twilio_call_sid' => $result['external_call_id']]);
+            ->update(['status' => 'ringing', 'provider_call_id' => $result['external_call_id']]);
 
         return $result;
     }
@@ -182,11 +196,86 @@ class TransferService
     }
 
     /**
+     * Reconcile one live transfer with the provider (polled by
+     * transfers:process-queue — VICIdial pushes no webhooks). Ringing
+     * becomes joined once the closer is on the call; a connected call
+     * whose closer left becomes disconnected; a transfer still ringing
+     * past the no-answer timeout fails with a clear reason so the
+     * queue can move on.
+     */
+    public function syncStatus(Transfer $transfer): void
+    {
+        if (! in_array($transfer->status, ['ringing', 'answered', 'joined'], true)) {
+            return;
+        }
+
+        $providerStatus = $this->provider->getCallStatus($transfer);
+
+        if ($providerStatus === 'joined' && $transfer->status === 'ringing') {
+            $transfer->update(['status' => 'joined', 'answered_at' => now()]);
+
+            $transfer->callLegs()->firstOrCreate(
+                ['leg' => 'agent'],
+                ['started_at' => now(), 'result' => 'joined'],
+            );
+
+            CallLog::where('transfer_id', $transfer->id)->update(['status' => 'joined']);
+
+            return;
+        }
+
+        if ($providerStatus === 'disconnected' && in_array($transfer->status, ['answered', 'joined'], true)) {
+            $this->finishTransfer($transfer, 'disconnected');
+
+            return;
+        }
+
+        // Still ringing with no sign of the agent: fail it once the
+        // no-answer timeout has passed. updated_at tracks the dial
+        // here — dialAgent is the last thing that touched a ringing
+        // transfer (reserved_at is the creation time, which for a
+        // promoted queue entry can be long before the dial).
+        if ($transfer->status === 'ringing' && $transfer->updated_at !== null) {
+            $timeout = (int) config('telephony.vicidial.no_answer_timeout_seconds', 90);
+
+            if ($transfer->updated_at->diffInSeconds(now()) > $timeout) {
+                $transfer->update(['failure_reason' => 'Agent did not answer within '.$timeout.' seconds.']);
+                $this->finishTransfer($transfer, 'failed');
+            }
+        }
+    }
+
+    /**
+     * Expire a queued transfer that waited past its max wait: the entry
+     * becomes expired, the transfer fails with the reason, and the
+     * agent's stale On Call state is cleaned up if nothing live is
+     * left. No provider call — a queued transfer was never dialled —
+     * and no promotion here: the next entry is promoted when the live
+     * call in front of it ends.
+     */
+    public function expireQueuedEntry(QueueEntry $entry, string $reason): void
+    {
+        $transfer = $entry->transfer;
+
+        DB::transaction(function () use ($entry, $transfer, $reason) {
+            $entry->update(['status' => 'expired', 'cancel_reason' => $reason]);
+
+            if ($transfer !== null && ! in_array($transfer->status, ['disconnected', 'failed'], true)) {
+                $transfer->update(['status' => 'failed', 'failure_reason' => $reason, 'ended_at' => now()]);
+
+                CallLog::where('transfer_id', $transfer->id)->update(['status' => 'failed', 'ended_at' => now()]);
+            }
+
+            $this->releaseAgent($entry->agent);
+        });
+    }
+
+    /**
      * End a transfer (call completed / failed / no-answer). Idempotent:
-     * duplicate status callbacks are ignored. Frees the agent and
+     * duplicate status checks are ignored. Frees the agent and
      * promotes the next queued transfer for them.
      */
-    public function finishTransfer(Transfer $transfer, string $status, ?int $durationSeconds = null, ?string $callSid = null): void
+    public function finishTransfer(Transfer $transfer, string $status, ?int $durationSeconds = null, ?string $providerCallId = null): void
     {
         if (in_array($transfer->status, ['disconnected', 'failed'], true)) {
             return;
@@ -194,7 +283,7 @@ class TransferService
 
         $terminal = $status === 'failed' ? 'failed' : 'disconnected';
 
-        DB::transaction(function () use ($transfer, $terminal, $durationSeconds, $callSid) {
+        DB::transaction(function () use ($transfer, $terminal, $durationSeconds, $providerCallId) {
             $transfer->update([
                 'status' => $terminal,
                 'ended_at' => now(),
@@ -210,7 +299,7 @@ class TransferService
                 'status' => $terminal,
                 'ended_at' => now(),
                 'duration_seconds' => $durationSeconds,
-                'twilio_call_sid' => $callSid,
+                'provider_call_id' => $providerCallId,
             ], fn ($value) => $value !== null));
 
             $agent = $transfer->agent;

@@ -20,7 +20,8 @@ carrier tracking, retention, chargeback rescue, and an owner command center.
   max wait 5 min).
 - Telephony layer stubbed: `TelephonyProviderInterface` + `NullTelephonyProvider`
   (demo mode only — walks the transfer legs in the database, places no real
-  call). M0 still needs Twilio or Telnyx + a real DID + vendor-dialer access.
+  call). M0 runs on VICIdial (free open-source dialer): needs a running
+  VICIdial server + API user + SIP trunk minutes.
 - 6 feature tests, all passing (`php artisan test`): each role lands on its
   own dashboard, a role cannot open another role's dashboard, guests go to login.
 - Live smoke-tested: login page 200, owner login works, owner dashboard 200.
@@ -48,15 +49,14 @@ Test logins (password for all: `password`):
 
 - No real phone calls yet. `TELEPHONY_PROVIDER=null` is demo mode only.
   The M0 proof (2 concurrent live warm transfers + a 3rd call queued behind a
-  busy agent) needs Bonn / the vendor to answer 3 questions first: what dialer
-  vendors use and whether it exposes SIP/API; who owns the telephony account
-  and shared DID; Twilio or Telnyx (recommend Telnyx on cost if no preference).
+  busy agent) runs on VICIdial: it needs a running VICIdial server (hosted by
+  the company or on a VPS) with an API user and a SIP trunk for minutes.
 - `.env` is never committed; only `.env.example` is. Database is built only
   through migrations + seeders — never manual phpMyAdmin tables.
 
 ## Next
 
-- M0 telephony proof (blocked on the 3 questions above).
+- M0 telephony proof (VICIdial provider built; needs a running VICIdial server to test against).
 - M1 Calling + Roles: Vendor Transfer Desk, Closer Workstation, live status,
   Transfer Now / Add to Queue, FIFO queue + reservation lock, screen-pop,
   call logs, OneTimeSecret.

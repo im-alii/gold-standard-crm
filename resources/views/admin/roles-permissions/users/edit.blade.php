@@ -53,6 +53,14 @@
                     @error('team_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                 </div>
             </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="vicidial_user" class="form-label">VICIdial login (optional)</label>
+                    <input type="text" name="vicidial_user" id="vicidial_user" class="form-control @error('vicidial_user') is-invalid @enderror" value="{{ old('vicidial_user', $user->vicidial_user) }}" maxlength="100" autocomplete="off" placeholder="e.g. agent1">
+                    @error('vicidial_user')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <div class="form-text">The VICIdial agent login for this user — fronter for a vendor, closer for an agent. Needed for live transfers.</div>
+                </div>
+            </div>
             <div class="mb-3">
                 <label class="form-label">Roles (at least one required)</label>
                 @foreach ($roles as $role)

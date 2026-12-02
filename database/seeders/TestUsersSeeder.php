@@ -43,7 +43,7 @@ class TestUsersSeeder extends Seeder
 
         $agent1 = User::firstOrCreate(
             ['email' => 'agent1@example.test'],
-            ['name' => 'Agent One', 'password' => Hash::make('password'), 'team_id' => $team->id, 'status' => 'active', 'phone' => '+15551230001']
+            ['name' => 'Agent One', 'password' => Hash::make('password'), 'team_id' => $team->id, 'status' => 'active', 'phone' => '+15551230001', 'vicidial_user' => 'agent1']
         );
         $agent1->assignRole('LOA');
         $agentRow1 = Agent::firstOrCreate(['user_id' => $agent1->id], [
@@ -52,7 +52,7 @@ class TestUsersSeeder extends Seeder
 
         $agent2 = User::firstOrCreate(
             ['email' => 'agent2@example.test'],
-            ['name' => 'Agent Two', 'password' => Hash::make('password'), 'team_id' => $team->id, 'status' => 'active', 'phone' => '+15551230002']
+            ['name' => 'Agent Two', 'password' => Hash::make('password'), 'team_id' => $team->id, 'status' => 'active', 'phone' => '+15551230002', 'vicidial_user' => 'agent2']
         );
         $agent2->assignRole('LOA');
         $agentRow2 = Agent::firstOrCreate(['user_id' => $agent2->id], [
@@ -68,7 +68,7 @@ class TestUsersSeeder extends Seeder
 
         $vendorUser = User::firstOrCreate(
             ['email' => 'vendor@example.test'],
-            ['name' => 'Vendor User', 'password' => Hash::make('password'), 'status' => 'active', 'phone' => '+15551230003']
+            ['name' => 'Vendor User', 'password' => Hash::make('password'), 'status' => 'active', 'phone' => '+15551230003', 'vicidial_user' => 'vendor1']
         );
         $vendorUser->assignRole('Vendor');
         VendorUser::firstOrCreate(['vendor_id' => $vendor->id, 'user_id' => $vendorUser->id]);
@@ -81,8 +81,13 @@ class TestUsersSeeder extends Seeder
 
         OwnerSetting::firstOrCreate(['key' => 'queue_capacity_default'], ['value' => '2']);
         OwnerSetting::firstOrCreate(['key' => 'queue_max_wait_minutes'], ['value' => '5']);
-        OwnerSetting::firstOrCreate(['key' => 'shared_did'], ['value' => '']);
-        OwnerSetting::firstOrCreate(['key' => 'telephony_provider'], ['value' => 'null']);
+
+        // VICIdial logins for the demo accounts (fronter for the vendor
+        // user, closer for the agents). Only fills blanks on existing
+        // rows, never overwrites a value already set.
+        User::where('email', 'agent1@example.test')->whereNull('vicidial_user')->update(['vicidial_user' => 'agent1']);
+        User::where('email', 'agent2@example.test')->whereNull('vicidial_user')->update(['vicidial_user' => 'agent2']);
+        User::where('email', 'vendor@example.test')->whereNull('vicidial_user')->update(['vicidial_user' => 'vendor1']);
 
         // Seeded demo accounts all use the password 'password': keep their
         // password_text in sync, but never overwrite a value already set.

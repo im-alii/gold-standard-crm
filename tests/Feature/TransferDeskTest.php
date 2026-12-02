@@ -6,6 +6,7 @@ use App\Models\Agent;
 use App\Models\CallLog;
 use App\Models\Lead;
 use App\Models\OneTimeSecretRecord;
+use App\Models\OwnerSetting;
 use App\Models\QueueEntry;
 use App\Models\Transfer;
 use App\Models\User;
@@ -47,7 +48,6 @@ class TransferDeskTest extends TestCase
                     ],
                 ], 200);
             },
-            'api.twilio.com/*' => Http::response(['sid' => 'CAagent123', 'status' => 'queued'], 201),
         ]);
     }
 
@@ -113,7 +113,9 @@ class TransferDeskTest extends TestCase
         $response->assertSessionHas('secret_url', 'https://eu.onetimesecret.com/secret/secret-1');
 
         $transfer = Transfer::where('lead_id', $lead->id)->firstOrFail();
-        $this->assertEquals('reserved', $transfer->status);
+        // Transfer Now dials immediately (demo provider simulates the
+        // call), so the transfer is ringing, not merely reserved.
+        $this->assertEquals('ringing', $transfer->status);
 
         // Metadata only: the receipt identifier is stored, never the
         // secret value or URL.
@@ -123,7 +125,7 @@ class TransferDeskTest extends TestCase
 
         $log = CallLog::where('transfer_id', $transfer->id)->firstOrFail();
         $this->assertEquals('direct', $log->transfer_type);
-        $this->assertEquals('reserved', $log->status);
+        $this->assertEquals('ringing', $log->status);
         $this->assertEquals('receipt-1', $log->onetime_secret_receipt);
     }
 
@@ -266,11 +268,54 @@ class TransferDeskTest extends TestCase
 
         $response->assertRedirect('/transfers/desk');
         $response->assertSessionHas('success');
-        $this->assertDatabaseHas('transfers', ['lead_id' => $lead->id, 'status' => 'reserved']);
+        $this->assertDatabaseHas('transfers', ['lead_id' => $lead->id, 'status' => 'ringing']);
         $this->assertDatabaseMissing('one_time_secret_records', []);
     }
 
-    public function test_vendor_can_cancel_a_reserved_transfer(): void
+    public function test_vendor_creates_direct_transfer_via_vicidial(): void
+    {
+        OwnerSetting::set('telephony_provider', 'vicidial');
+        config(['telephony.vicidial.base_url' => 'https://dialer.example.test']);
+        config(['telephony.vicidial.api_user' => 'apiuser']);
+        config(['telephony.vicidial.api_pass' => 'api-pass']);
+        config(['telephony.vicidial.closer_ingroup' => 'CLOSERS']);
+
+        Http::fake([
+            'eu.onetimesecret.com/api/v2/secret/conceal' => Http::response([
+                'record' => [
+                    'secret' => ['identifier' => 'secret-1'],
+                    'receipt' => ['identifier' => 'receipt-1'],
+                ],
+            ], 200),
+            '*agc/api.php*' => Http::response('SUCCESS: transfer_conference function', 200),
+            '*non_agent_api.php*' => Http::response('SUCCESS: agent_stats - vendor1|INCALL|5|120|0|0', 200),
+        ]);
+
+        $lead = $this->makeLead();
+
+        $response = $this->actingAs($this->vendor())->post('/transfers', [
+            'lead_id' => $lead->id,
+            'agent_id' => $this->agent()->id,
+            'action' => 'transfer_now',
+        ]);
+
+        $response->assertRedirect('/transfers/desk');
+        $response->assertSessionHas('success');
+
+        $transfer = Transfer::where('lead_id', $lead->id)->firstOrFail();
+        $this->assertEquals('ringing', $transfer->status);
+        $this->assertStringStartsWith('vicidial-'.$transfer->id.'-', $transfer->external_call_id);
+        $this->assertEquals($this->vendor()->id, $transfer->vendor_user_id);
+
+        Http::assertSent(function ($request) {
+            return str_contains($request->url(), 'dialer.example.test/agc/api.php')
+                && $request->data()['function'] === 'transfer_conference'
+                && $request->data()['value'] === 'LOCAL_CLOSER'
+                && $request->data()['agent_user'] === 'vendor1';
+        });
+    }
+
+    public function test_vendor_can_cancel_a_live_transfer(): void
     {
         $lead = $this->makeLead();
 

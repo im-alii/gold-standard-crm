@@ -9,7 +9,7 @@ class CallLog extends Model
 {
     protected $fillable = [
         'transfer_id', 'vendor_id', 'agent_id', 'team_id', 'direction',
-        'status', 'transfer_type', 'twilio_call_sid', 'onetime_secret_receipt',
+        'status', 'transfer_type', 'provider_call_id', 'onetime_secret_receipt',
         'started_at', 'ended_at', 'duration_seconds',
     ];
 

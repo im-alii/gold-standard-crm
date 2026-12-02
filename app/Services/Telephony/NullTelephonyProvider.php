@@ -9,7 +9,7 @@ use App\Models\Transfer;
  * observable legs (reserved -> ringing -> answered -> joined -> vendor_left
  * -> disconnected) in the database so the queue and screen-pop logic can be
  * exercised — but it places NO real voice call. The spec is explicit that
- * this does NOT count as the M0 telephony proof; M0 needs Twilio or Telnyx.
+ * this does NOT count as the M0 telephony proof; M0 needs VICIdial.
  */
 class NullTelephonyProvider implements TelephonyProviderInterface
 {
@@ -43,8 +43,16 @@ class NullTelephonyProvider implements TelephonyProviderInterface
         return true;
     }
 
+    /**
+     * The simulated call is answered as soon as it rings, so the queue
+     * poller (syncStatus) moves a ringing demo transfer to joined.
+     */
     public function getCallStatus(Transfer $transfer): string
     {
+        if ($transfer->status === 'ringing') {
+            return 'joined';
+        }
+
         return $transfer->status;
     }
 
