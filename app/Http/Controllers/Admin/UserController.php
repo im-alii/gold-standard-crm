@@ -20,7 +20,12 @@ class UserController extends Controller implements HasMiddleware
 {
     public static function middleware(): array
     {
-        return [new Middleware('permission:users.manage')];
+        return [
+            new Middleware('permission:users.view', only: ['index']),
+            new Middleware('permission:users.create', only: ['create', 'store']),
+            new Middleware('permission:users.edit', only: ['edit', 'update', 'toggleStatus']),
+            new Middleware('permission:users.delete', only: ['destroy']),
+        ];
     }
 
     public function index(Request $request): View|JsonResponse
@@ -44,12 +49,19 @@ class UserController extends Controller implements HasMiddleware
                 ->addColumn('team', fn (User $user): string => e($user->team?->name ?? '—'))
                 ->editColumn('last_login_at', fn (User $user): string => $user->last_login_at?->format('Y-m-d H:i') ?? '—')
                 ->addColumn('action', function (User $user): string {
-                    $edit = '<a href="'.route('admin.users.edit', $user).'" class="badge text-bg-primary rounded-pill">Edit</a>';
-                    $label = $user->isSuspended() ? 'Reactivate' : 'Suspend';
-                    $toggle = '<form method="POST" action="'.route('admin.users.toggle-status', $user).'" class="d-inline">'.csrf_field().method_field('PATCH').'<button type="submit" class="btn btn-sm btn-outline-warning" onclick="return confirm(\''.$label.' '.e($user->name).'?\');">'.$label.'</button></form>';
-                    $delete = '<form method="POST" action="'.route('admin.users.destroy', $user).'" class="d-inline js-delete-form" data-delete-message="Delete user '.e($user->name).'?">'.csrf_field().method_field('DELETE').'<button type="submit" class="badge text-bg-danger rounded-pill border-0">Delete</button></form>';
+                    $actions = [];
 
-                    return $edit.' '.$toggle.' '.$delete;
+                    if (auth()->user()->can('users.edit')) {
+                        $actions[] = '<a href="'.route('admin.users.edit', $user).'" class="badge text-bg-primary rounded-pill">Edit</a>';
+                        $label = $user->isSuspended() ? 'Reactivate' : 'Suspend';
+                        $actions[] = '<form method="POST" action="'.route('admin.users.toggle-status', $user).'" class="d-inline">'.csrf_field().method_field('PATCH').'<button type="submit" class="btn btn-sm btn-outline-warning" onclick="return confirm(\''.$label.' '.e($user->name).'?\');">'.$label.'</button></form>';
+                    }
+
+                    if (auth()->user()->can('users.delete')) {
+                        $actions[] = '<form method="POST" action="'.route('admin.users.destroy', $user).'" class="d-inline js-delete-form" data-delete-message="Delete user '.e($user->name).'?">'.csrf_field().method_field('DELETE').'<button type="submit" class="badge text-bg-danger rounded-pill border-0">Delete</button></form>';
+                    }
+
+                    return implode(' ', $actions);
                 })
                 ->rawColumns(['name', 'roles', 'status', 'action'])
                 ->make(true);
@@ -81,7 +93,7 @@ class UserController extends Controller implements HasMiddleware
         ]);
 
         // Only an Owner can grant the Owner role, even to someone who
-        // holds users.manage some other way.
+        // holds users.create some other way.
         if (in_array('Owner', $validated['roles'], true) && ! auth()->user()->hasRole('Owner')) {
             return back()->with('error', 'Only an Owner can assign the Owner role.')
                 ->withInput();
@@ -126,7 +138,7 @@ class UserController extends Controller implements HasMiddleware
         ]);
 
         // Only an Owner can grant or remove the Owner role, even for
-        // someone who holds users.manage some other way.
+        // someone who holds users.edit some other way.
         $grantingOwner = in_array('Owner', $validated['roles'], true) && ! $user->hasRole('Owner');
         $removingOwner = ! in_array('Owner', $validated['roles'], true) && $user->hasRole('Owner');
 

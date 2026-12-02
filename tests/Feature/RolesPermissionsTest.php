@@ -33,13 +33,16 @@ class RolesPermissionsTest extends TestCase
         return User::where('email', 'vendor@example.test')->firstOrFail();
     }
 
-    public function test_seeder_creates_five_roles_and_twenty_five_permissions(): void
+    public function test_seeder_creates_five_roles_and_thirty_four_permissions(): void
     {
         $this->assertEquals(5, Role::count());
-        $this->assertEquals(25, Permission::count());
-        $this->assertTrue($this->owner()->hasPermissionTo('roles.manage'));
-        $this->assertTrue($this->owner()->hasPermissionTo('permissions.manage'));
-        $this->assertTrue($this->owner()->hasPermissionTo('users.manage'));
+        $this->assertEquals(34, Permission::count());
+        $this->assertTrue($this->owner()->hasPermissionTo('roles.view'));
+        $this->assertTrue($this->owner()->hasPermissionTo('roles.create'));
+        $this->assertTrue($this->owner()->hasPermissionTo('roles.edit'));
+        $this->assertTrue($this->owner()->hasPermissionTo('roles.delete'));
+        $this->assertTrue($this->owner()->hasPermissionTo('permissions.view'));
+        $this->assertTrue($this->owner()->hasPermissionTo('users.delete'));
     }
 
     public function test_seeder_is_idempotent(): void
@@ -47,7 +50,7 @@ class RolesPermissionsTest extends TestCase
         $this->seed(RoleSeeder::class);
 
         $this->assertEquals(5, Role::count());
-        $this->assertEquals(25, Permission::count());
+        $this->assertEquals(34, Permission::count());
     }
 
     public function test_owner_can_open_all_three_admin_tabs(): void
@@ -78,7 +81,7 @@ class RolesPermissionsTest extends TestCase
         Permission::create(['name' => 'reports.view.custom', 'guard_name' => 'web']);
 
         $this->assertTrue($owner->can('reports.view.custom'));
-        $this->assertTrue($owner->can('users.manage'));
+        $this->assertTrue($owner->can('users.delete'));
     }
 
     public function test_non_owner_does_not_get_the_super_admin_bypass(): void
@@ -86,15 +89,15 @@ class RolesPermissionsTest extends TestCase
         $vendor = $this->vendor();
 
         $this->assertFalse($vendor->can('reports.view.custom'));
-        $this->assertFalse($vendor->can('users.manage'));
+        $this->assertFalse($vendor->can('users.delete'));
     }
 
     public function test_owner_bypass_works_through_route_middleware_even_without_the_permission(): void
     {
         $owner = $this->owner();
 
-        Role::findByName('Owner')->revokePermissionTo('users.manage');
-        $this->assertFalse($owner->fresh()->hasPermissionTo('users.manage'));
+        Role::findByName('Owner')->revokePermissionTo('users.view');
+        $this->assertFalse($owner->fresh()->hasPermissionTo('users.view'));
 
         $this->actingAs($owner)->get('/admin/users')->assertOk();
     }
@@ -278,7 +281,7 @@ class RolesPermissionsTest extends TestCase
     public function test_non_owner_cannot_assign_owner_role_to_themselves(): void
     {
         $vp = User::where('email', 'vp@example.test')->firstOrFail();
-        $vp->givePermissionTo('users.manage');
+        $vp->givePermissionTo('users.edit');
 
         $response = $this->actingAs($vp)->put("/admin/users/{$vp->id}", [
             'name' => 'VP Lead',
@@ -294,7 +297,7 @@ class RolesPermissionsTest extends TestCase
     public function test_non_owner_cannot_assign_owner_role_to_another_user(): void
     {
         $vp = User::where('email', 'vp@example.test')->firstOrFail();
-        $vp->givePermissionTo('users.manage');
+        $vp->givePermissionTo('users.create');
 
         $response = $this->actingAs($vp)->post('/admin/users', [
             'name' => 'Sneaky Owner',
@@ -312,7 +315,7 @@ class RolesPermissionsTest extends TestCase
     public function test_non_owner_cannot_remove_owner_role(): void
     {
         $vp = User::where('email', 'vp@example.test')->firstOrFail();
-        $vp->givePermissionTo('users.manage');
+        $vp->givePermissionTo('users.edit');
         $owner = $this->owner();
 
         $response = $this->actingAs($vp)->put("/admin/users/{$owner->id}", [
@@ -495,5 +498,127 @@ class RolesPermissionsTest extends TestCase
             ->assertOk()
             ->assertSee('id="users-table"', false)
             ->assertSee('role-filter', false);
+    }
+
+    public function test_manage_permissions_were_replaced_by_crud_permissions(): void
+    {
+        $this->assertDatabaseMissing('permissions', ['name' => 'users.manage']);
+        $this->assertDatabaseMissing('permissions', ['name' => 'roles.manage']);
+        $this->assertDatabaseMissing('permissions', ['name' => 'permissions.manage']);
+
+        foreach (['users.view', 'users.create', 'users.edit', 'users.delete',
+            'roles.view', 'roles.create', 'roles.edit', 'roles.delete',
+            'permissions.view', 'permissions.create', 'permissions.edit', 'permissions.delete'] as $name) {
+            $this->assertDatabaseHas('permissions', ['name' => $name]);
+        }
+
+        $this->assertTrue($this->owner()->hasPermissionTo('users.delete'));
+        $this->assertTrue($this->owner()->hasPermissionTo('roles.create'));
+    }
+
+    private function userWithPermissions(string ...$permissions): User
+    {
+        $user = User::factory()->create();
+        $user->givePermissionTo($permissions);
+
+        return $user;
+    }
+
+    public function test_view_only_user_can_list_users_but_cannot_create_edit_or_delete(): void
+    {
+        $viewer = $this->userWithPermissions('users.view');
+        $agent = User::where('email', 'agent1@example.test')->firstOrFail();
+
+        $this->actingAs($viewer)->get('/admin/users')->assertOk();
+
+        $this->actingAs($viewer)->post('/admin/users', [
+            'name' => 'Nope',
+            'email' => 'nope@example.test',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'status' => 'active',
+            'roles' => ['LOA'],
+        ])->assertForbidden();
+
+        $this->actingAs($viewer)->put("/admin/users/{$agent->id}", [
+            'name' => 'Agent One',
+            'email' => 'agent1@example.test',
+            'status' => 'active',
+            'roles' => ['LOA'],
+        ])->assertForbidden();
+
+        $this->actingAs($viewer)->patch("/admin/users/{$agent->id}/toggle-status")->assertForbidden();
+        $this->actingAs($viewer)->delete("/admin/users/{$agent->id}")->assertForbidden();
+
+        $this->assertDatabaseHas('users', ['email' => 'agent1@example.test']);
+    }
+
+    public function test_user_with_users_edit_can_update_but_not_delete(): void
+    {
+        $editor = $this->userWithPermissions('users.edit');
+        $agent = User::where('email', 'agent1@example.test')->firstOrFail();
+
+        // No users.view, so even the list is closed to them.
+        $this->actingAs($editor)->get('/admin/users')->assertForbidden();
+
+        $this->actingAs($editor)->get("/admin/users/{$agent->id}/edit")->assertOk();
+
+        $this->actingAs($editor)->put("/admin/users/{$agent->id}", [
+            'name' => 'Agent One',
+            'email' => 'agent1@example.test',
+            'status' => 'active',
+            'roles' => ['LOA'],
+        ])->assertRedirect('/admin/users');
+
+        $this->actingAs($editor)->delete("/admin/users/{$agent->id}")->assertForbidden();
+
+        $this->assertDatabaseHas('users', ['email' => 'agent1@example.test']);
+    }
+
+    public function test_view_only_user_sees_no_action_buttons_in_users_table(): void
+    {
+        $viewer = $this->userWithPermissions('users.view');
+
+        $params = $this->datatablesParams('');
+        $params['columns'] = $this->datatablesColumns([
+            ['name', true, true], ['email', true, true], ['roles', false, false],
+            ['status', false, false], ['team', false, false], ['last_login_at', true, true],
+            ['action', false, false],
+        ]);
+
+        $response = $this->actingAs($viewer)->call(
+            'GET',
+            '/admin/users',
+            $params,
+            [],
+            [],
+            ['HTTP_X-Requested-With' => 'XMLHttpRequest']
+        );
+
+        $response->assertOk();
+
+        $json = $response->json();
+        $this->assertNotEmpty($json['data']);
+        $this->assertSame('', $json['data'][0]['action']);
+    }
+
+    public function test_view_only_user_sees_no_new_role_button(): void
+    {
+        $viewer = $this->userWithPermissions('roles.view');
+
+        $this->actingAs($viewer)->get('/admin/roles')
+            ->assertOk()
+            ->assertDontSee('New Role');
+    }
+
+    public function test_view_only_user_sees_no_edit_or_delete_on_permissions_page(): void
+    {
+        $viewer = $this->userWithPermissions('permissions.view');
+
+        $this->actingAs($viewer)->get('/admin/permissions')
+            ->assertOk()
+            ->assertDontSee('New Permission')
+            ->assertDontSee('>Edit<', false)
+            ->assertDontSee('>Delete<', false);
     }
 }

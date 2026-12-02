@@ -4,7 +4,9 @@
 <div class="card card-gold">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h3 class="card-title">Users</h3>
-        <a href="{{ route('admin.users.create') }}" class="btn btn-primary btn-sm">New User</a>
+        @can('users.create')
+            <a href="{{ route('admin.users.create') }}" class="btn btn-primary btn-sm">New User</a>
+        @endcan
     </div>
     <div class="card-body">
         <div class="row g-2 mb-3">

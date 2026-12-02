@@ -21,8 +21,10 @@ class RoleSeeder extends Seeder
         'recovery.attempt', 'recovery.verify',
         'commissions.view.own', 'commissions.view.team', 'commissions.view.all',
         'commissions.configure', 'commissions.record_payment',
-        'users.manage', 'settings.manage', 'vendors.manage', 'reports.export',
-        'roles.manage', 'permissions.manage',
+        'users.view', 'users.create', 'users.edit', 'users.delete',
+        'roles.view', 'roles.create', 'roles.edit', 'roles.delete',
+        'permissions.view', 'permissions.create', 'permissions.edit', 'permissions.delete',
+        'settings.manage', 'vendors.manage', 'reports.export',
     ];
 
     public function run(): void

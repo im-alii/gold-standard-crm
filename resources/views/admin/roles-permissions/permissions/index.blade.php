@@ -4,7 +4,9 @@
 <div class="card card-gold">
     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2 py-2">
         <h3 class="card-title fw-bold">Permissions</h3>
-        <a href="{{ route('admin.permissions.create') }}" class="btn btn-primary btn-sm">New Permission</a>
+        @can('permissions.create')
+            <a href="{{ route('admin.permissions.create') }}" class="btn btn-primary btn-sm">New Permission</a>
+        @endcan
     </div>
     <div class="card-body">
         <form method="GET" action="{{ route('admin.permissions.index') }}" class="mb-3">
@@ -49,13 +51,17 @@
                                         </td>
                                         <td>{{ $permission->created_at?->format('Y-m-d') }}</td>
                                         <td>
-                                            <a href="{{ route('admin.permissions.edit', $permission) }}" class="badge text-bg-primary rounded-pill">Edit</a>
-                                            <form method="POST" action="{{ route('admin.permissions.destroy', $permission) }}" class="d-inline js-delete-form"
-                                                  data-delete-message="Delete permission {{ $permission->name }}?">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="badge text-bg-danger rounded-pill border-0">Delete</button>
-                                            </form>
+                                            @can('permissions.edit')
+                                                <a href="{{ route('admin.permissions.edit', $permission) }}" class="badge text-bg-primary rounded-pill">Edit</a>
+                                            @endcan
+                                            @can('permissions.delete')
+                                                <form method="POST" action="{{ route('admin.permissions.destroy', $permission) }}" class="d-inline js-delete-form"
+                                                      data-delete-message="Delete permission {{ $permission->name }}?">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="badge text-bg-danger rounded-pill border-0">Delete</button>
+                                                </form>
+                                            @endcan
                                         </td>
                                     </tr>
                                 @endforeach

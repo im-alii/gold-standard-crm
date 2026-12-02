@@ -4,7 +4,9 @@
 <div class="card card-gold">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h3 class="card-title">Roles</h3>
-        <a href="{{ route('admin.roles.create') }}" class="btn btn-primary btn-sm">New Role</a>
+        @can('roles.create')
+            <a href="{{ route('admin.roles.create') }}" class="btn btn-primary btn-sm">New Role</a>
+        @endcan
     </div>
     <div class="card-body">
         <div class="table-responsive">

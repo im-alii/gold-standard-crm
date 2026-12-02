@@ -21,7 +21,12 @@ class RoleController extends Controller implements HasMiddleware
 {
     public static function middleware(): array
     {
-        return [new Middleware('permission:roles.manage')];
+        return [
+            new Middleware('permission:roles.view', only: ['index']),
+            new Middleware('permission:roles.create', only: ['create', 'store']),
+            new Middleware('permission:roles.edit', only: ['edit', 'update']),
+            new Middleware('permission:roles.delete', only: ['destroy']),
+        ];
     }
 
     /**
@@ -49,10 +54,17 @@ class RoleController extends Controller implements HasMiddleware
                 ->editColumn('name', fn (Role $role): string => '<strong>'.e($role->name).'</strong>')
                 ->editColumn('created_at', fn (Role $role): ?string => $role->created_at?->format('Y-m-d'))
                 ->addColumn('action', function (Role $role): string {
-                    $edit = '<a href="'.route('admin.roles.edit', $role).'" class="badge text-bg-primary rounded-pill">Edit</a>';
-                    $delete = '<form method="POST" action="'.route('admin.roles.destroy', $role).'" class="d-inline js-delete-form" data-delete-message="Delete role '.e($role->name).'?">'.csrf_field().method_field('DELETE').'<button type="submit" class="badge text-bg-danger rounded-pill border-0">Delete</button></form>';
+                    $actions = [];
 
-                    return $edit.' '.$delete;
+                    if (auth()->user()->can('roles.edit')) {
+                        $actions[] = '<a href="'.route('admin.roles.edit', $role).'" class="badge text-bg-primary rounded-pill">Edit</a>';
+                    }
+
+                    if (auth()->user()->can('roles.delete')) {
+                        $actions[] = '<form method="POST" action="'.route('admin.roles.destroy', $role).'" class="d-inline js-delete-form" data-delete-message="Delete role '.e($role->name).'?">'.csrf_field().method_field('DELETE').'<button type="submit" class="badge text-bg-danger rounded-pill border-0">Delete</button></form>';
+                    }
+
+                    return implode(' ', $actions);
                 })
                 ->rawColumns(['name', 'action'])
                 ->make(true);

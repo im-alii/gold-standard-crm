@@ -105,7 +105,7 @@
                                 </a>
                             </li>
                         @endrole
-                        @canany(['users.manage', 'roles.manage', 'permissions.manage'])
+                        @canany(['users.view', 'roles.view', 'permissions.view'])
                             <li class="nav-header">ADMINISTRATION</li>
                             <li class="nav-item {{ request()->is('admin/*') ? 'menu-open' : '' }}">
                                 <a href="#" class="nav-link {{ request()->is('admin/*') ? 'active' : '' }}">
@@ -113,7 +113,7 @@
                                     <p>Roles &amp; Permissions <i class="nav-arrow bi bi-chevron-right"></i></p>
                                 </a>
                                 <ul class="nav nav-treeview">
-                                    @can('roles.manage')
+                                    @can('roles.view')
                                         <li class="nav-item">
                                             <a href="{{ route('admin.roles.index') }}" class="nav-link {{ request()->is('admin/roles*') ? 'active' : '' }}">
                                                 <i class="nav-icon bi bi-person-gear"></i>
@@ -121,7 +121,7 @@
                                             </a>
                                         </li>
                                     @endcan
-                                    @can('permissions.manage')
+                                    @can('permissions.view')
                                         <li class="nav-item">
                                             <a href="{{ route('admin.permissions.index') }}" class="nav-link {{ request()->is('admin/permissions*') ? 'active' : '' }}">
                                                 <i class="nav-icon bi bi-key"></i>
@@ -129,7 +129,7 @@
                                             </a>
                                         </li>
                                     @endcan
-                                    @can('users.manage')
+                                    @can('users.view')
                                         <li class="nav-item">
                                             <a href="{{ route('admin.users.index') }}" class="nav-link {{ request()->is('admin/users*') ? 'active' : '' }}">
                                                 <i class="nav-icon bi bi-people"></i>

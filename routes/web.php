@@ -32,8 +32,9 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->middleware('role:Retention Officer')->name('dashboard.retention');
 
     // Roles & Permissions admin (Owner only in practice — Owner holds
-    // users.manage, roles.manage and permissions.manage).
-    Route::middleware('permission:users.manage|roles.manage|permissions.manage')
+    // every CRUD permission). The group gate only needs any one admin
+    // permission; each controller enforces the exact action.
+    Route::middleware('permission:users.view|users.create|users.edit|users.delete|roles.view|roles.create|roles.edit|roles.delete|permissions.view|permissions.create|permissions.edit|permissions.delete')
         ->prefix('admin')->name('admin.')->group(function () {
             Route::get('/', fn () => redirect()->route('admin.roles.index'))->name('index');
             Route::resource('roles', RoleController::class)->except(['show']);
