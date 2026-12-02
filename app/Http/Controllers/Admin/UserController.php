@@ -80,6 +80,13 @@ class UserController extends Controller implements HasMiddleware
             'roles.*' => ['string', 'exists:roles,name'],
         ]);
 
+        // Only an Owner can grant the Owner role, even to someone who
+        // holds users.manage some other way.
+        if (in_array('Owner', $validated['roles'], true) && ! auth()->user()->hasRole('Owner')) {
+            return back()->with('error', 'Only an Owner can assign the Owner role.')
+                ->withInput();
+        }
+
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
@@ -117,6 +124,16 @@ class UserController extends Controller implements HasMiddleware
             'roles' => ['required', 'array', 'min:1'],
             'roles.*' => ['string', 'exists:roles,name'],
         ]);
+
+        // Only an Owner can grant or remove the Owner role, even for
+        // someone who holds users.manage some other way.
+        $grantingOwner = in_array('Owner', $validated['roles'], true) && ! $user->hasRole('Owner');
+        $removingOwner = ! in_array('Owner', $validated['roles'], true) && $user->hasRole('Owner');
+
+        if (($grantingOwner || $removingOwner) && ! auth()->user()->hasRole('Owner')) {
+            return back()->with('error', 'Only an Owner can assign or remove the Owner role.')
+                ->withInput();
+        }
 
         // Never let the last Owner lose the Owner role.
         if ($user->hasRole('Owner') && ! in_array('Owner', $validated['roles'], true)

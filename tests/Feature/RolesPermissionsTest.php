@@ -275,6 +275,74 @@ class RolesPermissionsTest extends TestCase
         $this->assertTrue(Hash::check('newpass456', $fresh->password));
     }
 
+    public function test_non_owner_cannot_assign_owner_role_to_themselves(): void
+    {
+        $vp = User::where('email', 'vp@example.test')->firstOrFail();
+        $vp->givePermissionTo('users.manage');
+
+        $response = $this->actingAs($vp)->put("/admin/users/{$vp->id}", [
+            'name' => 'VP Lead',
+            'email' => 'vp@example.test',
+            'status' => 'active',
+            'roles' => ['VP', 'Owner'],
+        ]);
+
+        $response->assertSessionHas('error');
+        $this->assertFalse($vp->fresh()->hasRole('Owner'));
+    }
+
+    public function test_non_owner_cannot_assign_owner_role_to_another_user(): void
+    {
+        $vp = User::where('email', 'vp@example.test')->firstOrFail();
+        $vp->givePermissionTo('users.manage');
+
+        $response = $this->actingAs($vp)->post('/admin/users', [
+            'name' => 'Sneaky Owner',
+            'email' => 'sneaky@example.test',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'status' => 'active',
+            'roles' => ['Owner'],
+        ]);
+
+        $response->assertSessionHas('error');
+        $this->assertDatabaseMissing('users', ['email' => 'sneaky@example.test']);
+    }
+
+    public function test_non_owner_cannot_remove_owner_role(): void
+    {
+        $vp = User::where('email', 'vp@example.test')->firstOrFail();
+        $vp->givePermissionTo('users.manage');
+        $owner = $this->owner();
+
+        $response = $this->actingAs($vp)->put("/admin/users/{$owner->id}", [
+            'name' => 'Bonn Quiroz',
+            'email' => 'owner@example.test',
+            'status' => 'active',
+            'roles' => ['VP'],
+        ]);
+
+        $response->assertSessionHas('error');
+        $this->assertTrue($owner->fresh()->hasRole('Owner'));
+    }
+
+    public function test_owner_can_assign_owner_role(): void
+    {
+        $response = $this->actingAs($this->owner())->post('/admin/users', [
+            'name' => 'Second Owner',
+            'email' => 'owner2@example.test',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'status' => 'active',
+            'roles' => ['Owner'],
+        ]);
+
+        $response->assertRedirect('/admin/users');
+
+        $user = User::where('email', 'owner2@example.test')->firstOrFail();
+        $this->assertTrue($user->hasRole('Owner'));
+    }
+
     public function test_owner_cannot_delete_themselves_or_the_seeded_owner(): void
     {
         $owner = $this->owner();
