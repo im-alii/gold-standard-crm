@@ -8,6 +8,7 @@ use App\Services\Telephony\OneTimeSecretConfig;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\TestUsersSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -170,5 +171,34 @@ class SettingsTest extends TestCase
 
         $response->assertRedirect('/admin/settings');
         $response->assertSessionHas('error');
+    }
+
+    public function test_test_connection_shows_ssl_hint_instead_of_crashing(): void
+    {
+        OwnerSetting::set('onetime_secret.username', 'owner-test@example.test');
+        OwnerSetting::set('onetime_secret.api_token', 'valid-token');
+        OwnerSetting::set('onetime_secret.region', 'nz');
+
+        Http::fake(fn ($request) => throw new ConnectionException('cURL error 60: SSL certificate problem: self signed certificate in certificate chain'));
+
+        $response = $this->actingAs($this->owner())->post('/admin/settings/test-onetime-secret');
+
+        $response->assertRedirect('/admin/settings');
+        $response->assertSessionHas('error', 'OneTimeSecret connection failed: this server could not verify the SSL certificate (cURL error 60). Install a CA bundle (cacert.pem) in PHP and set curl.cainfo in php.ini, then try again.');
+        $this->assertStringContainsString('SSL certificate', OneTimeSecretConfig::$lastError ?? '');
+    }
+
+    public function test_test_connection_shows_generic_error_on_other_connection_failures(): void
+    {
+        OwnerSetting::set('onetime_secret.username', 'owner-test@example.test');
+        OwnerSetting::set('onetime_secret.api_token', 'valid-token');
+        OwnerSetting::set('onetime_secret.region', 'nz');
+
+        Http::fake(fn ($request) => throw new ConnectionException('cURL error 7: Failed to connect'));
+
+        $response = $this->actingAs($this->owner())->post('/admin/settings/test-onetime-secret');
+
+        $response->assertRedirect('/admin/settings');
+        $response->assertSessionHas('error', 'OneTimeSecret connection failed. Check the username, API token and region.');
     }
 }

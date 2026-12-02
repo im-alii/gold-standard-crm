@@ -3,10 +3,18 @@
 namespace App\Services\Telephony;
 
 use App\Models\OwnerSetting;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
 class OneTimeSecretConfig
 {
+    /**
+     * The last connection error message, if the latest testConnection()
+     * call failed to reach the API at all (network/SSL). The controller
+     * uses it to show a useful hint instead of a generic failure.
+     */
+    public static ?string $lastError = null;
+
     public const REGIONS = ['ca', 'eu', 'nz', 'uk', 'us'];
 
     /**
@@ -51,38 +59,48 @@ class OneTimeSecretConfig
     /**
      * Create a throwaway secret with the effective credentials and burn it
      * again, proving the account, region and token all work together.
+     * A network/SSL failure returns false instead of throwing, so the
+     * settings page can report it instead of crashing with a 500.
      */
     public static function testConnection(): bool
     {
+        static::$lastError = null;
+
         $resolved = static::resolve();
 
         if (empty($resolved['username']) || empty($resolved['api_token'])) {
             return false;
         }
 
-        $base = static::baseUrl($resolved['region']);
+        try {
+            $base = static::baseUrl($resolved['region']);
 
-        $conceal = Http::withBasicAuth($resolved['username'], $resolved['api_token'])
-            ->post($base.'/secret/conceal', [
-                'secret' => [
-                    'secret' => 'Gold Standard settings test — no real data',
-                    'ttl' => $resolved['ttl_seconds'],
-                ],
-            ]);
+            $conceal = Http::withBasicAuth($resolved['username'], $resolved['api_token'])
+                ->post($base.'/secret/conceal', [
+                    'secret' => [
+                        'secret' => 'Gold Standard settings test — no real data',
+                        'ttl' => $resolved['ttl_seconds'],
+                    ],
+                ]);
 
-        if (! $conceal->successful()) {
+            if (! $conceal->successful()) {
+                return false;
+            }
+
+            $receipt = $conceal->json('record.receipt.identifier');
+
+            if (! $receipt) {
+                return false;
+            }
+
+            $burn = Http::withBasicAuth($resolved['username'], $resolved['api_token'])
+                ->post($base.'/receipt/'.$receipt.'/burn', ['continue' => true]);
+
+            return $burn->successful();
+        } catch (ConnectionException $exception) {
+            static::$lastError = $exception->getMessage();
+
             return false;
         }
-
-        $receipt = $conceal->json('record.receipt.identifier');
-
-        if (! $receipt) {
-            return false;
-        }
-
-        $burn = Http::withBasicAuth($resolved['username'], $resolved['api_token'])
-            ->post($base.'/receipt/'.$receipt.'/burn', ['continue' => true]);
-
-        return $burn->successful();
     }
 }

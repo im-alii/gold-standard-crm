@@ -76,7 +76,13 @@ class SettingsController extends Controller implements HasMiddleware
                 ->with('success', 'OneTimeSecret connection works ('.$resolved['region'].' region). Test secret created and burned.');
         }
 
+        $message = 'OneTimeSecret connection failed. Check the username, API token and region.';
+
+        if (OneTimeSecretConfig::$lastError !== null && str_contains(OneTimeSecretConfig::$lastError, 'SSL certificate')) {
+            $message = 'OneTimeSecret connection failed: this server could not verify the SSL certificate (cURL error 60). Install a CA bundle (cacert.pem) in PHP and set curl.cainfo in php.ini, then try again.';
+        }
+
         return redirect()->route('admin.settings.edit')
-            ->with('error', 'OneTimeSecret connection failed. Check the username, API token and region.');
+            ->with('error', $message);
     }
 }
