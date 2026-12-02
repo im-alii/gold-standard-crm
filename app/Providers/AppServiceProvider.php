@@ -3,8 +3,10 @@
 namespace App\Providers;
 
 use App\Models\RetentionCase;
+use App\Models\User;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -26,6 +28,12 @@ class AppServiceProvider extends ServiceProvider
         // AdminLTE/Bootstrap 5 app: Laravel's default pagination views are
         // Tailwind-styled and render broken without Tailwind CSS loaded.
         Paginator::useBootstrapFive();
+
+        // Super admin bypass: the Owner passes every permission check —
+        // including permissions created later — without assignment.
+        Gate::before(function (?User $user): ?bool {
+            return $user?->hasRole('Owner') ? true : null;
+        });
 
         // Sidebar badge: the Retention Queue shows the officer's own open
         // retention cases. One indexed count query, retention officers only.

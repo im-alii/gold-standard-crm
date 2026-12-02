@@ -71,6 +71,34 @@ class RolesPermissionsTest extends TestCase
         $response->assertSee('<span class="text-muted">—</span>', false);
     }
 
+    public function test_owner_passes_any_permission_check_without_assignment(): void
+    {
+        $owner = $this->owner();
+
+        Permission::create(['name' => 'reports.view.custom', 'guard_name' => 'web']);
+
+        $this->assertTrue($owner->can('reports.view.custom'));
+        $this->assertTrue($owner->can('users.manage'));
+    }
+
+    public function test_non_owner_does_not_get_the_super_admin_bypass(): void
+    {
+        $vendor = $this->vendor();
+
+        $this->assertFalse($vendor->can('reports.view.custom'));
+        $this->assertFalse($vendor->can('users.manage'));
+    }
+
+    public function test_owner_bypass_works_through_route_middleware_even_without_the_permission(): void
+    {
+        $owner = $this->owner();
+
+        Role::findByName('Owner')->revokePermissionTo('users.manage');
+        $this->assertFalse($owner->fresh()->hasPermissionTo('users.manage'));
+
+        $this->actingAs($owner)->get('/admin/users')->assertOk();
+    }
+
     public function test_non_owner_gets_403_on_admin_pages(): void
     {
         $this->actingAs($this->vendor());
