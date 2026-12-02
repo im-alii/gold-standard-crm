@@ -28,7 +28,7 @@
                     <div class="table-responsive">
                         <table class="table table-bordered table-hover table-striped">
                             <thead>
-                                <tr><th>Name</th><th>Guard</th><th>Roles using it</th><th>Created</th><th>Actions</th></tr>
+                                <tr><th>Name</th><th>Roles using it</th><th>Actions</th></tr>
                             </thead>
                             <tbody>
                                 @foreach ($permissionsInGroup as $permission)
@@ -39,7 +39,6 @@
                                                 <span class="badge text-bg-secondary">core</span>
                                             @endif
                                         </td>
-                                        <td>{{ $permission->guard_name }}</td>
                                         <td>
                                             <div class="d-flex flex-wrap gap-1">
                                                 @forelse ($permission->roles as $role)
@@ -49,7 +48,6 @@
                                                 @endforelse
                                             </div>
                                         </td>
-                                        <td>{{ $permission->created_at?->format('Y-m-d') }}</td>
                                         <td>
                                             @can('permissions.edit')
                                                 <a href="{{ route('admin.permissions.edit', $permission) }}" class="badge text-bg-primary rounded-pill">Edit</a>

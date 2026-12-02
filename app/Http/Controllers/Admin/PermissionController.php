@@ -28,7 +28,7 @@ class PermissionController extends Controller implements HasMiddleware
     public function index(Request $request): View
     {
         $permissions = Permission::query()
-            ->select(['id', 'name', 'guard_name', 'created_at'])
+            ->select(['id', 'name'])
             ->with('roles:id,name')
             ->when($request->filled('search'), function ($query) use ($request): void {
                 $query->where('name', 'like', '%'.$request->input('search').'%');
