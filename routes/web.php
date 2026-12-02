@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Auth;
@@ -43,4 +44,12 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::patch('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])
                 ->name('users.toggle-status');
         });
+
+    // Owner settings (OneTimeSecret credentials etc.). Kept outside the
+    // Roles & Permissions group: it needs settings.manage, not a CRUD perm.
+    Route::middleware('permission:settings.manage')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('settings', [SettingsController::class, 'edit'])->name('settings.edit');
+        Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::post('settings/test-onetime-secret', [SettingsController::class, 'testOneTimeSecret'])->name('settings.test-onetime-secret');
+    });
 });

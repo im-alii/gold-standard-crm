@@ -28,8 +28,8 @@ return [
 
     // OneTimeSecret (one fresh secret per transfer; metadata only is stored).
     // Region pins the API host (eu, us, ca, uk, nz) — the account's region.
-    // Swapping accounts later (test account now, company account later) is
-    // only a .env change: username + api_token (+ region, if different).
+    // Values saved in Admin > Settings override these .env values, so
+    // swapping accounts (test now, company later) needs no .env edit.
     'onetime_secret' => [
         'username' => env('ONETIMESECRET_USERNAME'),
         'api_token' => env('ONETIMESECRET_API_TOKEN'),

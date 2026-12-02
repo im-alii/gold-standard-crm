@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\OwnerSetting;
+use App\Services\Telephony\OneTimeSecretConfig;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\View\View;
+
+class SettingsController extends Controller implements HasMiddleware
+{
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('permission:settings.manage'),
+        ];
+    }
+
+    public function edit(): View
+    {
+        $resolved = OneTimeSecretConfig::resolve();
+
+        return view('admin.settings.edit', [
+            'username' => $resolved['username'],
+            'hasToken' => ! empty($resolved['api_token']),
+            'region' => $resolved['region'],
+            'ttlSeconds' => $resolved['ttl_seconds'],
+            'regions' => OneTimeSecretConfig::regions(),
+            'fromDatabase' => [
+                'username' => OwnerSetting::get('onetime_secret.username') !== null,
+                'api_token' => OwnerSetting::get('onetime_secret.api_token') !== null,
+                'region' => OwnerSetting::get('onetime_secret.region') !== null,
+                'ttl_seconds' => OwnerSetting::get('onetime_secret.ttl_seconds') !== null,
+            ],
+        ]);
+    }
+
+    public function update(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'username' => ['nullable', 'email', 'max:255'],
+            'api_token' => ['nullable', 'string', 'max:255'],
+            'region' => ['required', 'string', 'in:'.implode(',', OneTimeSecretConfig::REGIONS)],
+            'ttl_seconds' => ['required', 'integer', 'min:60', 'max:86400'],
+        ]);
+
+        OwnerSetting::set('onetime_secret.username', $validated['username']);
+        OwnerSetting::set('onetime_secret.region', $validated['region']);
+        OwnerSetting::set('onetime_secret.ttl_seconds', (string) $validated['ttl_seconds']);
+
+        // A blank token keeps the saved one (or the .env fallback when none
+        // is saved yet); it never wipes a working credential by accident.
+        if (! empty($validated['api_token'])) {
+            OwnerSetting::set('onetime_secret.api_token', $validated['api_token']);
+        }
+
+        return redirect()->route('admin.settings.edit')
+            ->with('success', 'OneTimeSecret settings saved.');
+    }
+
+    public function testOneTimeSecret(): RedirectResponse
+    {
+        $resolved = OneTimeSecretConfig::resolve();
+
+        if (empty($resolved['username']) || empty($resolved['api_token'])) {
+            return redirect()->route('admin.settings.edit')
+                ->with('error', 'OneTimeSecret username and API token must be set before testing.');
+        }
+
+        if (OneTimeSecretConfig::testConnection()) {
+            return redirect()->route('admin.settings.edit')
+                ->with('success', 'OneTimeSecret connection works ('.$resolved['region'].' region). Test secret created and burned.');
+        }
+
+        return redirect()->route('admin.settings.edit')
+            ->with('error', 'OneTimeSecret connection failed. Check the username, API token and region.');
+    }
+}

@@ -107,8 +107,8 @@
                         @endrole
                         @canany(['users.view', 'roles.view', 'permissions.view'])
                             <li class="nav-header">ADMINISTRATION</li>
-                            <li class="nav-item {{ request()->is('admin/*') ? 'menu-open' : '' }}">
-                                <a href="#" class="nav-link {{ request()->is('admin/*') ? 'active' : '' }}">
+                            <li class="nav-item {{ request()->is('admin/roles*', 'admin/permissions*', 'admin/users*') ? 'menu-open' : '' }}">
+                                <a href="#" class="nav-link {{ request()->is('admin/roles*', 'admin/permissions*', 'admin/users*') ? 'active' : '' }}">
                                     <i class="nav-icon bi bi-shield-lock"></i>
                                     <p>Roles &amp; Permissions <i class="nav-arrow bi bi-chevron-right"></i></p>
                                 </a>
@@ -139,6 +139,14 @@
                                     @endcan
                                 </ul>
                             </li>
+                            @can('settings.manage')
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.settings.edit') }}" class="nav-link {{ request()->is('admin/settings*') ? 'active' : '' }}">
+                                        <i class="nav-icon bi bi-gear"></i>
+                                        <p>Settings</p>
+                                    </a>
+                                </li>
+                            @endcan
                         @endcanany
                         @role('Vendor')
                             <li class="nav-header">VENDOR</li>
