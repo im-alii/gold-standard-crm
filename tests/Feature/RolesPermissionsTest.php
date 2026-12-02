@@ -278,6 +278,44 @@ class RolesPermissionsTest extends TestCase
         $this->assertTrue(Hash::check('newpass456', $fresh->password));
     }
 
+    public function test_user_cannot_be_created_without_a_role(): void
+    {
+        $response = $this->actingAs($this->owner())->post('/admin/users', [
+            'name' => 'Roleless',
+            'email' => 'roleless@example.test',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'status' => 'active',
+            'roles' => [],
+        ]);
+
+        $response->assertSessionHasErrors('roles');
+        $this->assertDatabaseMissing('users', ['email' => 'roleless@example.test']);
+    }
+
+    public function test_user_cannot_be_updated_without_a_role(): void
+    {
+        $agent = User::where('email', 'agent1@example.test')->firstOrFail();
+
+        $response = $this->actingAs($this->owner())->put("/admin/users/{$agent->id}", [
+            'name' => 'Agent One',
+            'email' => 'agent1@example.test',
+            'status' => 'active',
+            'roles' => [],
+        ]);
+
+        $response->assertSessionHasErrors('roles');
+        $this->assertTrue($agent->fresh()->hasRole('LOA'));
+    }
+
+    public function test_user_create_form_blocks_submit_without_a_role(): void
+    {
+        $this->actingAs($this->owner())->get('/admin/users/create')
+            ->assertOk()
+            ->assertSee('Roles (at least one required)')
+            ->assertSee('id="roles-required-error"', false);
+    }
+
     public function test_non_owner_cannot_assign_owner_role_to_themselves(): void
     {
         $vp = User::where('email', 'vp@example.test')->firstOrFail();

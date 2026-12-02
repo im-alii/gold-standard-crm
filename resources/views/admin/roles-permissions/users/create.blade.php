@@ -7,7 +7,7 @@
         @if ($errors->any())
             <div class="alert alert-danger"><ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
         @endif
-        <form method="POST" action="{{ route('admin.users.store') }}">
+        <form method="POST" action="{{ route('admin.users.store') }}" id="user-form">
             @csrf
             <div class="row">
                 <div class="col-md-6 mb-3">
@@ -53,7 +53,7 @@
                 </div>
             </div>
             <div class="mb-3">
-                <label class="form-label">Roles (at least one)</label>
+                <label class="form-label">Roles (at least one required)</label>
                 @foreach ($roles as $role)
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="roles[]" value="{{ $role->name }}"
@@ -62,6 +62,7 @@
                     </div>
                 @endforeach
                 @error('roles')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                <div id="roles-required-error" class="invalid-feedback d-block" style="display: none;">Please select at least one role.</div>
             </div>
             <button type="submit" class="btn btn-primary">Create User</button>
             <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary">Cancel</a>
@@ -69,3 +70,21 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.getElementById('user-form').addEventListener('submit', function (event) {
+        if (!document.querySelectorAll('input[name="roles[]"]:checked').length) {
+            event.preventDefault();
+            document.getElementById('roles-required-error').style.display = 'block';
+        }
+    });
+    document.querySelectorAll('input[name="roles[]"]').forEach(function (checkbox) {
+        checkbox.addEventListener('change', function () {
+            if (document.querySelectorAll('input[name="roles[]"]:checked').length) {
+                document.getElementById('roles-required-error').style.display = 'none';
+            }
+        });
+    });
+</script>
+@endpush
