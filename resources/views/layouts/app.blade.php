@@ -148,24 +148,24 @@
                                 </li>
                             @endcan
                         @endcanany
-                        @role('Vendor')
+                        @can('transfers.create')
                             <li class="nav-header">VENDOR</li>
                             <li class="nav-item">
-                                <a href="{{ route('dashboard.vendor') }}" class="nav-link {{ request()->routeIs('dashboard.vendor') ? 'active' : '' }}">
+                                <a href="{{ route('transfers.desk') }}" class="nav-link {{ request()->routeIs('transfers.desk') ? 'active' : '' }}">
                                     <i class="nav-icon bi bi-telephone-outbound"></i>
                                     <p>Transfer Desk</p>
                                 </a>
                             </li>
-                        @endrole
-                        @role('LOA')
+                        @endcan
+                        @can('transfers.view.own')
                             <li class="nav-header">CLOSER</li>
                             <li class="nav-item">
-                                <a href="{{ route('dashboard.closer') }}" class="nav-link {{ request()->routeIs('dashboard.closer') ? 'active' : '' }}">
+                                <a href="{{ route('transfers.workstation') }}" class="nav-link {{ request()->routeIs('transfers.workstation') ? 'active' : '' }}">
                                     <i class="nav-icon bi bi-headset"></i>
                                     <p>Workstation</p>
                                 </a>
                             </li>
-                        @endrole
+                        @endcan
                         @role('VP')
                             <li class="nav-header">TEAM LEAD</li>
                             <li class="nav-item">

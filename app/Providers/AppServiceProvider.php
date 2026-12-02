@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use App\Models\RetentionCase;
 use App\Models\User;
+use App\Services\Telephony\NullTelephonyProvider;
+use App\Services\Telephony\TelephonyProviderInterface;
+use App\Services\Telephony\TwilioTelephonyProvider;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -17,7 +20,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Telephony provider is chosen by TELEPHONY_PROVIDER: 'twilio'
+        // places real calls, anything else is demo mode (no real voice).
+        // The binding reads config at resolution time, so tests can flip
+        // the provider with config(['telephony.provider' => 'twilio']).
+        $this->app->bind(TelephonyProviderInterface::class, function () {
+            return match (config('telephony.provider')) {
+                'twilio' => new TwilioTelephonyProvider,
+                default => new NullTelephonyProvider,
+            };
+        });
     }
 
     /**

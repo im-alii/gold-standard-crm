@@ -43,7 +43,7 @@ class TestUsersSeeder extends Seeder
 
         $agent1 = User::firstOrCreate(
             ['email' => 'agent1@example.test'],
-            ['name' => 'Agent One', 'password' => Hash::make('password'), 'team_id' => $team->id, 'status' => 'active']
+            ['name' => 'Agent One', 'password' => Hash::make('password'), 'team_id' => $team->id, 'status' => 'active', 'phone' => '+15551230001']
         );
         $agent1->assignRole('LOA');
         $agentRow1 = Agent::firstOrCreate(['user_id' => $agent1->id], [
@@ -52,7 +52,7 @@ class TestUsersSeeder extends Seeder
 
         $agent2 = User::firstOrCreate(
             ['email' => 'agent2@example.test'],
-            ['name' => 'Agent Two', 'password' => Hash::make('password'), 'team_id' => $team->id, 'status' => 'active']
+            ['name' => 'Agent Two', 'password' => Hash::make('password'), 'team_id' => $team->id, 'status' => 'active', 'phone' => '+15551230002']
         );
         $agent2->assignRole('LOA');
         $agentRow2 = Agent::firstOrCreate(['user_id' => $agent2->id], [
@@ -68,7 +68,7 @@ class TestUsersSeeder extends Seeder
 
         $vendorUser = User::firstOrCreate(
             ['email' => 'vendor@example.test'],
-            ['name' => 'Vendor User', 'password' => Hash::make('password'), 'status' => 'active']
+            ['name' => 'Vendor User', 'password' => Hash::make('password'), 'status' => 'active', 'phone' => '+15551230003']
         );
         $vendorUser->assignRole('Vendor');
         VendorUser::firstOrCreate(['vendor_id' => $vendor->id, 'user_id' => $vendorUser->id]);

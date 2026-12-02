@@ -23,7 +23,11 @@ class OwnerSetting extends Model
     public static function get(string $key, ?string $default = null): ?string
     {
         try {
-            return static::where('key', $key)->first()?->value ?? $default;
+            // An empty stored value counts as unset, so the .env fallback
+            // still applies (e.g. a blank form field saved as '').
+            $value = static::where('key', $key)->first()?->value;
+
+            return ($value === null || $value === '') ? $default : $value;
         } catch (DecryptException) {
             // A row written before encryption (or under a rotated key)
             // reads as unset instead of breaking the request.

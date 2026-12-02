@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\TransferController;
+use App\Http\Controllers\TwilioWebhookController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +22,12 @@ Auth::routes(['register' => false, 'verify' => false]);
 
 Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/home', [DashboardController::class, 'index'])->name('home');
+
+    // Vendor Transfer Desk + Closer Workstation (M1 calling groundwork).
+    Route::get('/transfers/desk', [TransferController::class, 'desk'])->name('transfers.desk');
+    Route::post('/transfers', [TransferController::class, 'store'])->name('transfers.store');
+    Route::post('/transfers/{transfer}/cancel', [TransferController::class, 'cancel'])->name('transfers.cancel');
+    Route::get('/transfers/workstation', [TransferController::class, 'workstation'])->name('transfers.workstation');
 
     Route::get('/dashboard/owner', [DashboardController::class, 'owner'])
         ->middleware('role:Owner')->name('dashboard.owner');
@@ -51,5 +59,14 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('settings', [SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
         Route::post('settings/test-onetime-secret', [SettingsController::class, 'testOneTimeSecret'])->name('settings.test-onetime-secret');
+        Route::post('settings/test-twilio', [SettingsController::class, 'testTwilio'])->name('settings.test-twilio');
     });
+});
+
+// Twilio webhooks are public (Twilio calls them, not a logged-in user).
+// Signature-checked in the controller; CSRF-exempt in bootstrap/app.php.
+Route::prefix('twilio/webhooks')->name('twilio.webhooks.')->group(function () {
+    Route::post('voice', [TwilioWebhookController::class, 'voice'])->name('voice');
+    Route::match(['get', 'post'], 'agent-leg/{transfer}', [TwilioWebhookController::class, 'agentLeg'])->name('agent-leg');
+    Route::post('status-callback/{transfer}/{leg}', [TwilioWebhookController::class, 'statusCallback'])->name('status-callback');
 });

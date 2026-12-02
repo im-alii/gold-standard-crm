@@ -2,7 +2,7 @@
 @section('page-title', 'Vendor Transfer Desk')
 @section('content')
 <div class="alert alert-info alert-dismissible fade show">
-    <i class="bi bi-info-circle"></i> Phase 0 shell: intake form, state-filtered eligible agents and Transfer Now / Add to Queue arrive in M1, after the M0 telephony proof.
+    <i class="bi bi-info-circle"></i> Transfers now run from the <a href="{{ route('transfers.desk') }}">Transfer Desk</a>: pick a lead and an agent, then Transfer Now or Add to Queue. Each transfer creates a fresh one-time secret, and the vendor connects the call by dialling the shared DID.
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 </div>
 <div class="card card-gold">

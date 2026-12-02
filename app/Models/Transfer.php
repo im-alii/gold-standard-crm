@@ -43,6 +43,11 @@ class Transfer extends Model
         return $this->hasMany(CallLeg::class);
     }
 
+    public function callLogs(): HasMany
+    {
+        return $this->hasMany(CallLog::class);
+    }
+
     public function queueEntry(): HasOne
     {
         return $this->hasOne(QueueEntry::class);

@@ -16,10 +16,24 @@ return [
     'shared_did' => env('TELEPHONY_SHARED_DID', ''),
 
     'twilio' => [
-        'sid' => env('TWILIO_SID'),
-        'token' => env('TWILIO_AUTH_TOKEN'),
-        'from' => env('TWILIO_FROM'),
+        'account_sid' => env('TWILIO_ACCOUNT_SID'),
+        'auth_token' => env('TWILIO_AUTH_TOKEN'),
+        'phone_number' => env('TWILIO_PHONE_NUMBER'),
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Webhook base URL
+    |--------------------------------------------------------------------------
+    |
+    | Twilio calls back into this app when a call hits the shared DID and
+    | when a call leg changes state. It must be a public URL Twilio can
+    | reach: set TELEPHONY_WEBHOOK_BASE_URL to the ngrok https URL while
+    | demoing from a local machine (e.g. https://abc123.ngrok-free.app),
+    | otherwise APP_URL is used. Never hardcode a URL here.
+    |
+    */
+    'webhook_base_url' => env('TELEPHONY_WEBHOOK_BASE_URL', env('APP_URL')),
 
     'telnyx' => [
         'api_key' => env('TELNYX_API_KEY'),
