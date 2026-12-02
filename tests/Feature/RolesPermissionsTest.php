@@ -613,6 +613,28 @@ class RolesPermissionsTest extends TestCase
         $this->assertDatabaseHas('users', ['email' => 'agent1@example.test']);
     }
 
+    public function test_suspend_button_is_a_badge_and_changes_with_status(): void
+    {
+        $agent = User::where('email', 'agent1@example.test')->firstOrFail();
+
+        $params = $this->datatablesParams('Agent One');
+        $params['columns'] = $this->datatablesColumns([
+            ['name', true, true], ['email', true, true], ['roles', false, false],
+            ['status', false, false], ['team', false, false], ['last_login_at', true, true],
+            ['action', false, false],
+        ]);
+
+        $json = $this->datatablesGet('/admin/users', $params);
+        $this->assertStringContainsString('badge text-bg-warning rounded-pill', $json['data'][0]['action']);
+        $this->assertStringContainsString('>Suspend<', $json['data'][0]['action']);
+
+        $this->actingAs($this->owner())->patch("/admin/users/{$agent->id}/toggle-status");
+
+        $json = $this->datatablesGet('/admin/users', $params);
+        $this->assertStringContainsString('badge text-bg-success rounded-pill', $json['data'][0]['action']);
+        $this->assertStringContainsString('>Reactivate<', $json['data'][0]['action']);
+    }
+
     public function test_view_only_user_sees_no_action_buttons_in_users_table(): void
     {
         $viewer = $this->userWithPermissions('users.view');
