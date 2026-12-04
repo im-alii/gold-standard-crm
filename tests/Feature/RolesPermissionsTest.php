@@ -33,10 +33,10 @@ class RolesPermissionsTest extends TestCase
         return User::where('email', 'vendor@example.test')->firstOrFail();
     }
 
-    public function test_seeder_creates_five_roles_and_forty_three_permissions(): void
+    public function test_seeder_creates_five_roles_and_thirty_nine_permissions(): void
     {
         $this->assertEquals(5, Role::count());
-        $this->assertEquals(43, Permission::count());
+        $this->assertEquals(39, Permission::count());
         $this->assertTrue($this->owner()->hasPermissionTo('roles.view'));
         $this->assertTrue($this->owner()->hasPermissionTo('roles.create'));
         $this->assertTrue($this->owner()->hasPermissionTo('roles.edit'));
@@ -50,7 +50,7 @@ class RolesPermissionsTest extends TestCase
         $this->seed(RoleSeeder::class);
 
         $this->assertEquals(5, Role::count());
-        $this->assertEquals(43, Permission::count());
+        $this->assertEquals(39, Permission::count());
     }
 
     public function test_owner_can_open_all_three_admin_tabs(): void
@@ -71,12 +71,7 @@ class RolesPermissionsTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('<span class="badge text-bg-gold">Owner</span>', false);
-
-        // The unassigned permission sorts onto page 2 now, so search for it.
-        $search = $this->actingAs($this->owner())->get('/admin/permissions?search=reports.view.unassigned');
-
-        $search->assertOk();
-        $search->assertSee('<span class="text-muted">—</span>', false);
+        $response->assertSee('<span class="text-muted">—</span>', false);
     }
 
     public function test_owner_passes_any_permission_check_without_assignment(): void

@@ -96,13 +96,6 @@ class RoleController extends Controller implements HasMiddleware
             return redirect()->back()->with('error', 'Only the Owner can grant the Activity Log permission.');
         }
 
-        $allowedIpPermissions = ['allowed_ips.view', 'allowed_ips.create', 'allowed_ips.edit', 'allowed_ips.delete'];
-
-        if (array_intersect($allowedIpPermissions, $validated['permissions'] ?? []) !== []
-            && ! $request->user()->hasRole('Owner')) {
-            return redirect()->back()->with('error', 'Only the Owner can grant the Allowed IPs permissions.');
-        }
-
         $role = Role::create(['name' => $validated['name'], 'guard_name' => 'web']);
         $role->syncPermissions($validated['permissions'] ?? []);
 
@@ -137,16 +130,6 @@ class RoleController extends Controller implements HasMiddleware
 
         if ($wantsActivityLog !== $currentlyHasActivityLog && ! $request->user()->hasRole('Owner')) {
             return redirect()->back()->with('error', 'Only the Owner can change who sees the Activity Log.');
-        }
-
-        $allowedIpPermissions = ['allowed_ips.view', 'allowed_ips.create', 'allowed_ips.edit', 'allowed_ips.delete'];
-        $requestedAllowedIps = array_values(array_intersect($requested, $allowedIpPermissions));
-        $currentAllowedIps = array_values(array_intersect($role->permissions()->pluck('name')->all(), $allowedIpPermissions));
-        sort($requestedAllowedIps);
-        sort($currentAllowedIps);
-
-        if ($requestedAllowedIps !== $currentAllowedIps && ! $request->user()->hasRole('Owner')) {
-            return redirect()->back()->with('error', 'Only the Owner can change who manages Allowed IPs.');
         }
 
         $role->syncPermissions($requested);
