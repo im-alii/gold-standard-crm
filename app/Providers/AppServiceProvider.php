@@ -6,8 +6,6 @@ use App\Models\RetentionCase;
 use App\Models\User;
 use App\Services\Telephony\NullTelephonyProvider;
 use App\Services\Telephony\TelephonyProviderInterface;
-use App\Services\Telephony\VicidialConfig;
-use App\Services\Telephony\VicidialTelephonyProvider;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -21,18 +19,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // Telephony provider is chosen by VicidialConfig::provider():
-        // a value saved in Admin > Settings wins, else TELEPHONY_PROVIDER
-        // ('vicidial' places real calls through VICIdial, anything else
-        // is demo mode — no real voice). The binding reads it at
-        // resolution time, so tests can flip the provider with
-        // config(['telephony.provider' => 'vicidial']) or an OwnerSetting.
-        $this->app->bind(TelephonyProviderInterface::class, function () {
-            return match (VicidialConfig::provider()) {
-                'vicidial' => new VicidialTelephonyProvider,
-                default => new NullTelephonyProvider,
-            };
-        });
+        // Demo mode only: no live telephony provider is connected, so
+        // every transfer is simulated in the database and no real voice
+        // call is placed. M0 needs a real provider (to be decided).
+        $this->app->bind(TelephonyProviderInterface::class, NullTelephonyProvider::class);
     }
 
     /**

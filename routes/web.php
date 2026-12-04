@@ -58,6 +58,5 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('settings', [SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
         Route::post('settings/test-onetime-secret', [SettingsController::class, 'testOneTimeSecret'])->name('settings.test-onetime-secret');
-        Route::post('settings/test-vicidial', [SettingsController::class, 'testVicidial'])->name('settings.test-vicidial');
     });
 });

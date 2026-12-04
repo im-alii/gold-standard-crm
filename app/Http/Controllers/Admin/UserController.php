@@ -89,7 +89,6 @@ class UserController extends Controller implements HasMiddleware
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'status' => ['required', 'in:active,suspended'],
             'team_id' => ['nullable', 'exists:teams,id'],
-            'vicidial_user' => ['nullable', 'string', 'max:100'],
             'roles' => ['required', 'array', 'min:1'],
             'roles.*' => ['string', 'exists:roles,name'],
         ]);
@@ -108,7 +107,6 @@ class UserController extends Controller implements HasMiddleware
             'password_text' => $validated['password'],
             'status' => $validated['status'],
             'team_id' => $validated['team_id'] ?? null,
-            'vicidial_user' => $validated['vicidial_user'] ?? null,
         ]);
         $user->assignRole($validated['roles']);
 
@@ -136,7 +134,6 @@ class UserController extends Controller implements HasMiddleware
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'status' => ['required', 'in:active,suspended'],
             'team_id' => ['nullable', 'exists:teams,id'],
-            'vicidial_user' => ['nullable', 'string', 'max:100'],
             'roles' => ['required', 'array', 'min:1'],
             'roles.*' => ['string', 'exists:roles,name'],
         ]);
@@ -163,7 +160,6 @@ class UserController extends Controller implements HasMiddleware
             'email' => $validated['email'],
             'status' => $validated['status'],
             'team_id' => $validated['team_id'] ?? null,
-            'vicidial_user' => $validated['vicidial_user'] ?? null,
         ];
 
         if (! empty($validated['password'])) {

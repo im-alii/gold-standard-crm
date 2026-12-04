@@ -18,7 +18,6 @@ class User extends Authenticatable
         'name',
         'email',
         'phone',
-        'vicidial_user',
         'password',
         'password_text',
         'team_id',

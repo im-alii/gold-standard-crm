@@ -84,7 +84,7 @@ class TransferController extends Controller implements HasMiddleware
         $type = $validated['action'] === 'queue' ? 'queued' : 'direct';
 
         try {
-            $result = $service->createTransfer($lead, $agent, $type, $user);
+            $result = $service->createTransfer($lead, $agent, $type);
         } catch (RuntimeException $exception) {
             return redirect()->route('transfers.desk')->with('error', $exception->getMessage());
         }
@@ -92,24 +92,9 @@ class TransferController extends Controller implements HasMiddleware
         $transfer = $result['transfer'];
         $secret = $result['secret'];
 
-        // Transfer Now connects right away: the vendor is on a live
-        // VICIdial call, so the provider transfers it to the agent
-        // immediately (there is no DID callback any more). A failed
-        // dial releases the reservation instead of leaving a transfer
-        // that can never connect.
-        if ($type === 'direct') {
-            try {
-                $service->dialAgent($transfer);
-            } catch (RuntimeException $exception) {
-                $service->cancelTransfer($transfer, $exception->getMessage());
-
-                return redirect()->route('transfers.desk')->with('error', $exception->getMessage());
-            }
-        }
-
         $message = $type === 'queued'
             ? "Transfer #{$transfer->id} queued behind {$agent->user?->name} (position {$transfer->queueEntry?->position})."
-            : "Transfer #{$transfer->id} connected to {$agent->user?->name} via VICIdial.";
+            : "Transfer #{$transfer->id} reserved for {$agent->user?->name} (demo mode — no live provider connected, so nothing is dialled yet).";
 
         if ($secret === null) {
             $message .= ' Note: no OneTimeSecret was created — OneTimeSecret is not configured in Admin > Settings yet.';

@@ -2,7 +2,7 @@
 @section('page-title', 'Vendor Transfer Desk')
 @section('content')
 <div class="alert alert-info alert-dismissible fade show">
-    <i class="bi bi-info-circle"></i> Pick a lead and an agent, then <strong>Transfer Now</strong> (agent is free) or <strong>Add to Queue</strong> (agent is busy). A fresh one-time secret is created for every transfer. Transfer Now connects your live VICIdial call to the agent right away — be on the lead's call in VICIdial first.
+    <i class="bi bi-info-circle"></i> Pick a lead and an agent, then <strong>Transfer Now</strong> (agent is free) or <strong>Add to Queue</strong> (agent is busy). A fresh one-time secret is created for every transfer. Transfer Now reserves the agent; with no live provider connected, nothing is dialled yet (demo mode).
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 </div>
 @if (session('secret_url'))

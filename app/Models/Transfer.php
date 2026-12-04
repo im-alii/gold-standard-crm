@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Transfer extends Model
 {
     protected $fillable = [
-        'lead_id', 'vendor_id', 'vendor_user_id', 'agent_id', 'shared_did', 'status',
+        'lead_id', 'vendor_id', 'agent_id', 'shared_did', 'status',
         'external_call_id', 'failure_reason', 'reserved_at', 'answered_at', 'ended_at',
     ];
 
@@ -31,12 +31,6 @@ class Transfer extends Model
     public function vendor(): BelongsTo
     {
         return $this->belongsTo(Vendor::class);
-    }
-
-    /** Vendor user who initiated the transfer (the VICIdial fronter). */
-    public function vendorUser(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'vendor_user_id');
     }
 
     public function agent(): BelongsTo
