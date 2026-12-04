@@ -1,35 +1,32 @@
 @extends('layouts.app')
 @section('page-title', 'Owner Command Center')
 @section('content')
-<div class="row">
-    <div class="col-lg-3 col-6">
-        <div class="small-box small-box-gs">
-            <div class="inner"><h3>{{ $transfersToday }}</h3><p>Transfers today</p></div>
-            <div class="small-box-icon"><i class="bi bi-telephone-outbound"></i></div>
-            <a href="#" class="small-box-footer">Live calls <i class="bi bi-arrow-right-circle"></i></a>
+@php
+    $statCards = [
+        ['icon' => 'bi-telephone-outbound', 'label' => 'Transfers today', 'value' => $transfersToday, 'series' => $transfersSeries, 'caption' => 'Live calls'],
+        ['icon' => 'bi-file-earmark-text', 'label' => 'Policies recorded today', 'value' => $policiesToday, 'series' => $policiesSeries, 'caption' => 'Policies'],
+        ['icon' => 'bi-people', 'label' => 'Leads today', 'value' => $leadsToday, 'series' => $leadsSeries, 'caption' => 'Leads'],
+        ['icon' => 'bi-telephone-inbound', 'label' => 'Open retention cases', 'value' => $openRetentionCases, 'series' => $retentionSeries, 'caption' => 'Open now'],
+    ];
+@endphp
+<div class="row g-3">
+    @foreach ($statCards as $card)
+        @php $max = max($card['series']); @endphp
+        <div class="col-lg-3 col-6">
+            <div class="stat-card">
+                <div class="stat-main">
+                    <div class="stat-label"><span class="stat-icon"><i class="bi {{ $card['icon'] }}"></i></span> {{ $card['label'] }}</div>
+                    <div class="stat-value">{{ $card['value'] }}</div>
+                    <div class="stat-sub">{{ $card['caption'] }}</div>
+                </div>
+                <div class="stat-chart" aria-hidden="true">
+                    @foreach ($card['series'] as $value)
+                        <span class="stat-bar{{ $max > 0 && $value === $max ? ' stat-bar-solid' : '' }}" style="height: {{ $max > 0 ? max(10, (int) round($value / $max * 100)) : 10 }}%"></span>
+                    @endforeach
+                </div>
+            </div>
         </div>
-    </div>
-    <div class="col-lg-3 col-6">
-        <div class="small-box small-box-gs">
-            <div class="inner"><h3>{{ $policiesToday }}</h3><p>Policies recorded today</p></div>
-            <div class="small-box-icon"><i class="bi bi-file-earmark-text"></i></div>
-            <a href="#" class="small-box-footer">Policies <i class="bi bi-arrow-right-circle"></i></a>
-        </div>
-    </div>
-    <div class="col-lg-3 col-6">
-        <div class="small-box small-box-gs">
-            <div class="inner"><h3>{{ $leadsToday }}</h3><p>Leads today</p></div>
-            <div class="small-box-icon"><i class="bi bi-people"></i></div>
-            <a href="#" class="small-box-footer">Leads <i class="bi bi-arrow-right-circle"></i></a>
-        </div>
-    </div>
-    <div class="col-lg-3 col-6">
-        <div class="small-box small-box-gs">
-            <div class="inner"><h3>{{ $openRetentionCases }}</h3><p>Open retention cases</p></div>
-            <div class="small-box-icon"><i class="bi bi-telephone-inbound"></i></div>
-            <a href="#" class="small-box-footer">Retention <i class="bi bi-arrow-right-circle"></i></a>
-        </div>
-    </div>
+    @endforeach
 </div>
 <div class="card card-gold">
     <div class="card-header">

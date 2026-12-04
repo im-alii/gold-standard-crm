@@ -35,7 +35,24 @@ class DashboardController extends Controller
             'policiesToday' => Policy::whereDate('created_at', today())->count(),
             'leadsToday' => Lead::whereDate('created_at', today())->count(),
             'openRetentionCases' => RetentionCase::where('status', 'open')->count(),
+            'transfersSeries' => $this->dailyCounts(Transfer::class),
+            'policiesSeries' => $this->dailyCounts(Policy::class),
+            'leadsSeries' => $this->dailyCounts(Lead::class),
+            'retentionSeries' => $this->dailyCounts(RetentionCase::class),
         ]);
+    }
+
+    /** Daily created counts for the last 7 days, oldest first (mini chart series). */
+    private function dailyCounts(string $model): array
+    {
+        $counts = $model::where('created_at', '>=', today()->subDays(6)->startOfDay())
+            ->selectRaw('DATE(created_at) as day, COUNT(*) as total')
+            ->groupBy('day')
+            ->pluck('total', 'day');
+
+        return collect(range(6, 0))
+            ->map(fn ($daysAgo) => (int) ($counts[today()->subDays($daysAgo)->toDateString()] ?? 0))
+            ->all();
     }
 
     /** Vendor Transfer Desk shell. Query is scoped to this vendor's own leads. */

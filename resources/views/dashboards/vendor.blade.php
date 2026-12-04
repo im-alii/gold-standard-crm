@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('page-title', 'Vendor Transfer Desk')
 @section('content')
-<div class="alert alert-info alert-dismissible fade show">
+<div class="alert alert-gold alert-dismissible fade show">
     <i class="bi bi-info-circle"></i> Transfers now run from the <a href="{{ route('transfers.desk') }}">Transfer Desk</a>: pick a lead and an agent, then Transfer Now or Add to Queue. Each transfer creates a fresh one-time secret, and the vendor connects the call by dialling the shared DID.
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 </div>
@@ -21,7 +21,7 @@
                         <td><strong>{{ $lead->client_name }}</strong></td>
                         <td><span class="badge text-bg-secondary">{{ $lead->state }}</span></td>
                         <td>{{ $lead->coverage_amount }}</td>
-                        <td><span class="badge text-bg-info">{{ $lead->status }}</span></td>
+                        <td><span class="badge text-bg-gold">{{ $lead->status }}</span></td>
                     </tr>
                 @empty
                     <tr><td colspan="4" class="text-center text-muted py-3">No leads yet.</td></tr>
@@ -42,7 +42,7 @@
             <thead><tr><th>ID</th><th>Status</th><th>Created</th></tr></thead>
             <tbody>
                 @forelse($myTransfers as $t)
-                    <tr><td>{{ $t->id }}</td><td><span class="badge text-bg-info">{{ $t->status }}</span></td><td>{{ $t->created_at }}</td></tr>
+                    <tr><td>{{ $t->id }}</td><td><span class="badge text-bg-gold">{{ $t->status }}</span></td><td>{{ $t->created_at }}</td></tr>
                 @empty
                     <tr><td colspan="3" class="text-center text-muted py-3">No transfers yet.</td></tr>
                 @endforelse
