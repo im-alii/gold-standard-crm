@@ -3,7 +3,7 @@
 @section('content')
 <div class="login-box">
     <div class="login-logo">
-        <a href="{{ route('login') }}"><b>The Gold</b> Standard</a>
+        <a href="{{ route('login') }}"><img src="{{ asset('images/logo.png') }}" alt="The Gold Standard" class="auth-logo"></a>
     </div>
     <div class="card card-gold">
         <div class="card-body login-card-body">
