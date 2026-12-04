@@ -27,7 +27,13 @@ class ActivityLogController extends Controller implements HasMiddleware
     public function index(Request $request): View|JsonResponse
     {
         if ($request->ajax()) {
-            $query = LoginActivity::query()->with('user:id,name,email');
+            $query = LoginActivity::query()
+                ->select([
+                    'id', 'user_id', 'ip_address', 'browser', 'platform', 'device',
+                    'city', 'country', 'latitude', 'longitude', 'location_source',
+                    'created_at',
+                ])
+                ->with('user:id,name,email');
 
             $from = $request->input('from');
             $to = $request->input('to');
