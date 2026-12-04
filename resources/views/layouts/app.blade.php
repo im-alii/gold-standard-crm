@@ -15,7 +15,7 @@
         :root { --gs-gold: #c9a227; --gs-gold-dark: #a8861d; }
         body { font-family: 'Outfit', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 1.05rem; background-color: #eff2f8 !important; }
         .permissions-heading { font-family: 'Outfit', system-ui, sans-serif; font-weight: 700; }
-        .brand-text { color: var(--gs-gold) !important; }
+        .brand-text { color: var(--gs-gold-dark) !important; font-weight: 700; letter-spacing: .02em; }
         .app-sidebar { background-color: #fff; background-image: linear-gradient(180deg, #faf0cd 0%, #ffffff 55%); }
         .app-sidebar .sidebar-menu > .nav-item > .nav-link.active { background-color: var(--gs-gold) !important; color: #1a1a1a !important; border-radius: .375rem; }
         .app-sidebar .nav-treeview .nav-link.active { background-color: #f7ecd2 !important; color: #1a1a1a !important; border-radius: .375rem; }

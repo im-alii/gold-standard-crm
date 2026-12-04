@@ -155,6 +155,16 @@ class SidebarTest extends TestCase
         $response->assertSee('border: 1px solid currentColor', false);
     }
 
+    public function test_sidebar_brand_text_is_sharp(): void
+    {
+        $owner = User::where('email', 'owner@example.test')->firstOrFail();
+
+        $response = $this->actingAs($owner)->get('/dashboard/owner');
+
+        $response->assertOk();
+        $response->assertSee('.brand-text { color: var(--gs-gold-dark) !important; font-weight: 700; letter-spacing: .02em; }', false);
+    }
+
     public function test_parent_tab_is_gold_and_sub_tab_is_light_gold_when_active(): void
     {
         $owner = User::where('email', 'owner@example.test')->firstOrFail();
