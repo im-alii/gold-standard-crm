@@ -24,6 +24,7 @@ class RoleSeeder extends Seeder
         'users.view', 'users.create', 'users.edit', 'users.delete',
         'roles.view', 'roles.create', 'roles.edit', 'roles.delete',
         'permissions.view', 'permissions.create', 'permissions.edit', 'permissions.delete',
+        'agents.view', 'agents.create', 'agents.edit', 'agents.delete',
         'settings.manage', 'vendors.manage', 'reports.export',
     ];
 
@@ -42,7 +43,7 @@ class RoleSeeder extends Seeder
         $vp->givePermissionTo([
             'policies.view.team', 'policies.view.own', 'policies.create',
             'commissions.view.team', 'commissions.view.own',
-            'retention.view.all', 'transfers.view.all', 'reports.export',
+            'retention.view.all', 'transfers.view.all', 'reports.export', 'agents.view',
         ]);
 
         $loa = Role::firstOrCreate(['name' => 'LOA', 'guard_name' => 'web']);

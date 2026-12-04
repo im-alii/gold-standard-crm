@@ -107,7 +107,7 @@
                                 </a>
                             </li>
                         @endrole
-                        @canany(['users.view', 'roles.view', 'permissions.view'])
+                        @canany(['users.view', 'roles.view', 'permissions.view', 'agents.view'])
                             <li class="nav-header">ADMINISTRATION</li>
                             <li class="nav-item {{ request()->is('admin/roles*', 'admin/permissions*', 'admin/users*') ? 'menu-open' : '' }}">
                                 <a href="#" class="nav-link {{ request()->is('admin/roles*', 'admin/permissions*', 'admin/users*') ? 'active' : '' }}">
@@ -141,6 +141,14 @@
                                     @endcan
                                 </ul>
                             </li>
+                            @can('agents.view')
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.agents.index') }}" class="nav-link {{ request()->is('admin/agents*') ? 'active' : '' }}">
+                                        <i class="nav-icon bi bi-headset"></i>
+                                        <p>Agents</p>
+                                    </a>
+                                </li>
+                            @endcan
                             @can('settings.manage')
                                 <li class="nav-item">
                                     <a href="{{ route('admin.settings.edit') }}" class="nav-link {{ request()->is('admin/settings*') ? 'active' : '' }}">
