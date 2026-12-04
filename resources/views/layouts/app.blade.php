@@ -29,6 +29,12 @@
         .text-bg-gold { background-color: var(--gs-gold) !important; color: #1a1a1a !important; }
         .card-gold { border-top: 3px solid var(--gs-gold); }
         .card { background-color: #fff; border: 1px solid #c9d0de99; border-top: 3px solid var(--gs-gold); border-radius: .5rem; box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 4px 16px rgba(16, 24, 40, .06); margin-bottom: 1.25rem; }
+        /* Gold top line on outline cards too: AdminLTE's .card.card-outline
+           (two classes) beats the .card rule above and its gold variant var
+           is unset, so outline cards lost the line. Same specificity, later
+           in the file, so this wins — every current and future outline card
+           gets the line automatically. Stat cards and auth cards untouched. */
+        .card.card-outline { border-top: 3px solid var(--gs-gold); }
         .card-header { background-color: transparent; border-bottom: 0; padding: 1.25rem 1.25rem 0; }
         .card-title { font-size: 1.15rem; font-weight: 600; }
         .card-body { padding: 1.25rem; }

@@ -681,4 +681,15 @@ class RolesPermissionsTest extends TestCase
             ->assertDontSee('>Edit<', false)
             ->assertDontSee('>Delete<', false);
     }
+
+    public function test_gold_top_line_covers_outline_cards(): void
+    {
+        // Regression: AdminLTE's .card.card-outline (two classes) beat the
+        // global .card rule and its gold variant var is unset, so the inner
+        // group cards (permissions, agents, settings) lost the gold top line.
+        $this->actingAs($this->owner())->get('/admin/permissions')
+            ->assertOk()
+            ->assertSee('card card-gold card-outline', false)
+            ->assertSee('.card.card-outline { border-top: 3px solid var(--gs-gold); }', false);
+    }
 }
