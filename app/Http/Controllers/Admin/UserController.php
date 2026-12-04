@@ -45,7 +45,7 @@ class UserController extends Controller implements HasMiddleware
                     ->implode(' '))
                 ->addColumn('status', fn (User $user): string => $user->isSuspended()
                     ? '<span class="badge text-bg-danger">suspended</span>'
-                    : '<span class="badge text-bg-success">active</span>')
+                    : '<span class="badge badge-status-active">active</span>')
                 ->addColumn('team', fn (User $user): string => e($user->team?->name ?? '—'))
                 ->editColumn('last_login_at', fn (User $user): string => $user->last_login_at?->format('Y-m-d H:i') ?? '—')
                 ->addColumn('action', function (User $user): string {

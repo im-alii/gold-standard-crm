@@ -12,7 +12,7 @@
         <div class="table-responsive">
             <table id="roles-table" class="table table-bordered table-hover table-striped" style="width:100%">
                 <thead>
-                    <tr><th>Name</th><th>Guard</th><th>Users</th><th>Permissions</th><th>Created</th><th>Actions</th></tr>
+                    <tr><th>Name</th><th>Users</th><th>Created</th><th>Actions</th></tr>
                 </thead>
             </table>
         </div>
@@ -39,9 +39,7 @@
             order: [[0, 'asc']],
             columns: [
                 { data: 'name', name: 'name' },
-                { data: 'guard_name', name: 'guard_name' },
-                { data: 'users_count', name: 'users_count', searchable: false },
-                { data: 'permissions_count', name: 'permissions_count', searchable: false },
+                { data: 'users', name: 'users', orderable: false, searchable: false },
                 { data: 'created_at', name: 'created_at' },
                 { data: 'action', name: 'action', orderable: false, searchable: false },
             ],

@@ -27,6 +27,8 @@
         .btn-outline-gold { --bs-btn-color: var(--gs-gold-dark); --bs-btn-border-color: var(--gs-gold); --bs-btn-hover-bg: var(--gs-gold); --bs-btn-hover-border-color: var(--gs-gold); --bs-btn-hover-color: #1a1a1a; --bs-btn-active-bg: var(--gs-gold); --bs-btn-active-border-color: var(--gs-gold); --bs-btn-active-color: #1a1a1a; --bs-btn-disabled-color: var(--gs-gold); --bs-btn-disabled-border-color: var(--gs-gold); font-weight: 600; }
         .text-gold { color: var(--gs-gold) !important; }
         .text-bg-gold { background-color: var(--gs-gold) !important; color: #1a1a1a !important; }
+        .badge-status-active { background-color: #d7f1ea; color: #06b577; font-weight: 600; border-radius: 999px; padding: .35em .75em; display: inline-flex; align-items: center; gap: .45em; }
+        .badge-status-active::before { content: ""; width: .5em; height: .5em; border-radius: 50%; background-color: #06b577; flex: none; }
         .card-gold { border-top: 3px solid var(--gs-gold); }
         .card { background-color: #fff; border: 1px solid #c9d0de99; border-top: 3px solid var(--gs-gold); border-radius: .5rem; box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 4px 16px rgba(16, 24, 40, .06); margin-bottom: 1.25rem; }
         /* Gold top line on outline cards too: AdminLTE's .card.card-outline

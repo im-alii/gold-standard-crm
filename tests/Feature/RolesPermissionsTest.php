@@ -472,9 +472,7 @@ class RolesPermissionsTest extends TestCase
         $params = $this->datatablesParams('Owner');
         $params['columns'] = $this->datatablesColumns([
             ['name', true, true],
-            ['guard_name', true, true],
-            ['users_count', false, true],
-            ['permissions_count', false, true],
+            ['users', false, false],
             ['created_at', true, true],
             ['action', false, false],
         ]);
@@ -484,6 +482,7 @@ class RolesPermissionsTest extends TestCase
         $this->assertEquals(5, $json['recordsTotal']);
         $this->assertEquals(1, $json['recordsFiltered']);
         $this->assertStringContainsString('Owner', strip_tags($json['data'][0]['name']));
+        $this->assertStringContainsString('Bonn Quiroz', $json['data'][0]['users']);
         $this->assertStringContainsString('Edit', $json['data'][0]['action']);
         $this->assertStringContainsString('Delete', $json['data'][0]['action']);
     }
@@ -633,6 +632,21 @@ class RolesPermissionsTest extends TestCase
         $json = $this->datatablesGet('/admin/users', $params);
         $this->assertStringContainsString('badge text-bg-gold rounded-pill', $json['data'][0]['action']);
         $this->assertStringContainsString('>Reactivate<', $json['data'][0]['action']);
+    }
+
+    public function test_active_user_status_uses_pill_badge(): void
+    {
+        $params = $this->datatablesParams('Agent One');
+        $params['columns'] = $this->datatablesColumns([
+            ['name', true, true], ['email', true, true], ['roles', false, false],
+            ['status', false, false], ['team', false, false], ['last_login_at', true, true],
+            ['action', false, false],
+        ]);
+
+        $json = $this->datatablesGet('/admin/users', $params);
+
+        $this->assertStringContainsString('badge badge-status-active', $json['data'][0]['status']);
+        $this->assertStringContainsString('>active<', $json['data'][0]['status']);
     }
 
     public function test_view_only_user_sees_no_action_buttons_in_users_table(): void

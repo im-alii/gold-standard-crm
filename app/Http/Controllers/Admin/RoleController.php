@@ -47,11 +47,14 @@ class RoleController extends Controller implements HasMiddleware
     {
         if ($request->ajax()) {
             $query = Role::query()
-                ->select(['id', 'name', 'guard_name', 'created_at'])
-                ->withCount(['users', 'permissions']);
+                ->select(['id', 'name', 'created_at'])
+                ->with('users:id,name');
 
             return DataTables::of($query)
                 ->editColumn('name', fn (Role $role): string => '<strong>'.e($role->name).'</strong>')
+                ->addColumn('users', fn (Role $role): string => $role->users->isEmpty()
+                    ? '—'
+                    : $role->users->map(fn ($user): string => e($user->name))->implode(', '))
                 ->editColumn('created_at', fn (Role $role): ?string => $role->created_at?->format('Y-m-d'))
                 ->addColumn('action', function (Role $role): string {
                     $actions = [];
