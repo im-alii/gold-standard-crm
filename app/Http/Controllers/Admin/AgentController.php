@@ -58,9 +58,13 @@ class AgentController extends Controller implements HasMiddleware
                 ->addColumn('status', function (Agent $agent) use ($busyAgentIds): string {
                     $busy = $agent->status !== 'Available' || in_array($agent->id, $busyAgentIds, true);
                     $label = $busy ? ($agent->status === 'Available' ? 'Busy' : $agent->status) : 'Available';
-                    $badge = $busy ? 'text-bg-warning' : 'text-bg-success';
+                    $badge = match ($label) {
+                        'Available' => 'badge-status-active',
+                        'Offline' => 'badge-status-muted',
+                        default => 'badge-status-warning',
+                    };
 
-                    return '<span class="badge '.$badge.'">'.e($label).'</span>';
+                    return '<span class="badge badge-status '.$badge.'">'.e($label).'</span>';
                 })
                 ->addColumn('queue', fn (Agent $agent): string => $agent->queue_open ? 'Open (max '.$agent->queue_capacity.')' : 'Closed')
                 ->addColumn('action', function (Agent $agent): string {

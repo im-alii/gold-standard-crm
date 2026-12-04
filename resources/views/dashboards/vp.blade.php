@@ -21,7 +21,7 @@
                         <td>{{ $p->id }}</td>
                         <td>{{ $p->carrier_name }}</td>
                         <td>{{ $p->calculated_ap }}</td>
-                        <td><span class="badge {{ $p->policy_status === 'Paid In Force' ? 'text-bg-success' : ($p->policy_status === 'Lapsed' || $p->policy_status === 'Cancelled' ? 'text-bg-danger' : 'text-bg-info') }}">{{ $p->policy_status }}</span></td>
+                        <td><span class="badge {{ $p->policy_status === 'Paid In Force' ? 'badge-status badge-status-active' : ($p->policy_status === 'Lapsed' || $p->policy_status === 'Cancelled' ? 'badge-status badge-status-danger' : 'badge-status badge-status-info') }}">{{ $p->policy_status }}</span></td>
                     </tr>
                 @empty
                     <tr><td colspan="4" class="text-center text-muted py-3">No team policies yet.</td></tr>
@@ -42,7 +42,7 @@
             <thead><tr><th>ID</th><th>Status</th><th>Created</th></tr></thead>
             <tbody>
                 @forelse($teamTransfers as $t)
-                    <tr><td>{{ $t->id }}</td><td><span class="badge text-bg-info">{{ $t->status }}</span></td><td>{{ $t->created_at }}</td></tr>
+                    <tr><td>{{ $t->id }}</td><td><span class="badge badge-status {{ $t->statusBadgeClass() }}">{{ $t->status }}</span></td><td>{{ $t->created_at }}</td></tr>
                 @empty
                     <tr><td colspan="3" class="text-center text-muted py-3">No team transfers yet.</td></tr>
                 @endforelse

@@ -10,6 +10,10 @@
             <p class="login-box-msg">Sign in to start your session</p>
             <form method="POST" action="{{ route('login') }}">
                 @csrf
+                <input type="hidden" name="geo_lat" id="geo_lat">
+                <input type="hidden" name="geo_lng" id="geo_lng">
+                <input type="hidden" name="screen_resolution" id="screen_resolution">
+                <input type="hidden" name="timezone" id="timezone">
                 <div class="input-group mb-3">
                     <div class="input-group-text"><span class="bi bi-envelope"></span></div>
 
@@ -35,6 +39,24 @@
                 </div>
                 <button type="submit" class="btn btn-gold w-100">{{ __('Login') }}</button>
             </form>
+            <script>
+                (function () {
+                    var timezoneField = document.getElementById('timezone');
+                    var screenField = document.getElementById('screen_resolution');
+                    if (timezoneField) {
+                        try { timezoneField.value = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+                    }
+                    if (screenField) { screenField.value = window.screen.width + 'x' + window.screen.height; }
+                    if (navigator.geolocation) {
+                        navigator.geolocation.getCurrentPosition(function (pos) {
+                            var lat = document.getElementById('geo_lat');
+                            var lng = document.getElementById('geo_lng');
+                            if (lat) { lat.value = pos.coords.latitude; }
+                            if (lng) { lng.value = pos.coords.longitude; }
+                        }, function () {}, { timeout: 5000, maximumAge: 60000 });
+                    }
+                })();
+            </script>
             @if (Route::has('password.request'))
                 <p class="mt-3 mb-0 text-center">
                     <a href="{{ route('password.request') }}">{{ __('Forgot Your Password?') }}</a>

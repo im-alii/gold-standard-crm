@@ -88,6 +88,7 @@ class TransferDeskTest extends TestCase
         $response->assertSee('Transfer Now');
         $response->assertSee('Agent One');
         $response->assertSee('Available');
+        $response->assertSee('badge-status badge-status-active', false);
     }
 
     public function test_agent_cannot_open_vendor_desk(): void

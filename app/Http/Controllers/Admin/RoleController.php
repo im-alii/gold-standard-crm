@@ -54,7 +54,7 @@ class RoleController extends Controller implements HasMiddleware
                 ->editColumn('name', fn (Role $role): string => '<strong>'.e($role->name).'</strong>')
                 ->addColumn('users', fn (Role $role): string => $role->users->isEmpty()
                     ? '—'
-                    : $role->users->map(fn ($user): string => e($user->name))->implode(', '))
+                    : $role->users->map(fn ($user): string => '<span class="badge badge-status badge-status-orange">'.e($user->name).'</span>')->implode(' '))
                 ->editColumn('created_at', fn (Role $role): ?string => $role->created_at?->format('Y-m-d'))
                 ->addColumn('action', function (Role $role): string {
                     $actions = [];
@@ -69,7 +69,7 @@ class RoleController extends Controller implements HasMiddleware
 
                     return implode(' ', $actions);
                 })
-                ->rawColumns(['name', 'action'])
+                ->rawColumns(['name', 'users', 'action'])
                 ->make(true);
         }
 
@@ -90,6 +90,11 @@ class RoleController extends Controller implements HasMiddleware
             'permissions' => ['nullable', 'array'],
             'permissions.*' => ['string', 'exists:permissions,name'],
         ]);
+
+        if (in_array('activity_log.view', $validated['permissions'] ?? [], true)
+            && ! $request->user()->hasRole('Owner')) {
+            return redirect()->back()->with('error', 'Only the Owner can grant the Activity Log permission.');
+        }
 
         $role = Role::create(['name' => $validated['name'], 'guard_name' => 'web']);
         $role->syncPermissions($validated['permissions'] ?? []);
@@ -118,7 +123,16 @@ class RoleController extends Controller implements HasMiddleware
         ]);
 
         $role->update(['name' => $validated['name']]);
-        $role->syncPermissions($validated['permissions'] ?? []);
+
+        $requested = $validated['permissions'] ?? [];
+        $wantsActivityLog = in_array('activity_log.view', $requested, true);
+        $currentlyHasActivityLog = $role->hasPermissionTo('activity_log.view');
+
+        if ($wantsActivityLog !== $currentlyHasActivityLog && ! $request->user()->hasRole('Owner')) {
+            return redirect()->back()->with('error', 'Only the Owner can change who sees the Activity Log.');
+        }
+
+        $role->syncPermissions($requested);
 
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 

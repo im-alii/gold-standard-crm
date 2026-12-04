@@ -135,6 +135,16 @@ class SidebarTest extends TestCase
         $response->assertSee('.app-sidebar .nav-link { font-weight: 500; font-size: .95rem; }', false);
     }
 
+    public function test_stat_card_value_has_margin_below_the_label_row(): void
+    {
+        $owner = User::where('email', 'owner@example.test')->firstOrFail();
+
+        $response = $this->actingAs($owner)->get('/dashboard/owner');
+
+        $response->assertOk();
+        $response->assertSee('margin-top: 1rem', false);
+    }
+
     public function test_parent_tab_is_gold_and_sub_tab_is_light_gold_when_active(): void
     {
         $owner = User::where('email', 'owner@example.test')->firstOrFail();

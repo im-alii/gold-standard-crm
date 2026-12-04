@@ -57,4 +57,14 @@ class Transfer extends Model
     {
         return $this->hasOne(OneTimeSecretRecord::class);
     }
+
+    public function statusBadgeClass(): string
+    {
+        return match ($this->status) {
+            'answered', 'joined' => 'badge-status-active',
+            'failed' => 'badge-status-danger',
+            'disconnected', 'cancelled' => 'badge-status-muted',
+            default => 'badge-status-info',
+        };
+    }
 }

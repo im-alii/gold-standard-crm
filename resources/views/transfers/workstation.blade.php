@@ -17,14 +17,14 @@
                 <dt class="col-sm-3">Vendor</dt>
                 <dd class="col-sm-9">{{ $activeTransfer->vendor?->name }}</dd>
                 <dt class="col-sm-3">Call status</dt>
-                <dd class="col-sm-9"><span class="badge text-bg-info">{{ $activeTransfer->status }}</span></dd>
+                <dd class="col-sm-9"><span class="badge badge-status {{ $activeTransfer->statusBadgeClass() }}">{{ $activeTransfer->status }}</span></dd>
                 <dt class="col-sm-3">Handoff secret</dt>
                 <dd class="col-sm-9">
                     @if ($activeTransfer->oneTimeSecretRecord)
                         @if ($activeTransfer->oneTimeSecretRecord->isRedeemed())
                             <span class="badge text-bg-secondary">Redeemed</span>
                         @else
-                            <span class="badge text-bg-success">Fresh secret created — expires {{ $activeTransfer->oneTimeSecretRecord->expires_at }}</span>
+                            <span class="badge badge-status badge-status-active">Fresh secret created — expires {{ $activeTransfer->oneTimeSecretRecord->expires_at }}</span>
                         @endif
                     @else
                         <span class="text-muted">No secret (OneTimeSecret not configured).</span>
@@ -74,7 +74,7 @@
                         <td>{{ $t->id }}</td>
                         <td>{{ $t->lead?->client_name }}</td>
                         <td>{{ $t->vendor?->name }}</td>
-                        <td><span class="badge text-bg-info">{{ $t->status }}</span></td>
+                        <td><span class="badge badge-status {{ $t->statusBadgeClass() }}">{{ $t->status }}</span></td>
                         <td>{{ $t->created_at }}</td>
                     </tr>
                 @empty

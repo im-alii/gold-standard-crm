@@ -27,8 +27,14 @@
         .btn-outline-gold { --bs-btn-color: var(--gs-gold-dark); --bs-btn-border-color: var(--gs-gold); --bs-btn-hover-bg: var(--gs-gold); --bs-btn-hover-border-color: var(--gs-gold); --bs-btn-hover-color: #1a1a1a; --bs-btn-active-bg: var(--gs-gold); --bs-btn-active-border-color: var(--gs-gold); --bs-btn-active-color: #1a1a1a; --bs-btn-disabled-color: var(--gs-gold); --bs-btn-disabled-border-color: var(--gs-gold); font-weight: 600; }
         .text-gold { color: var(--gs-gold) !important; }
         .text-bg-gold { background-color: var(--gs-gold) !important; color: #1a1a1a !important; }
-        .badge-status-active { background-color: #d7f1ea; color: #06b577; font-weight: 600; border-radius: 999px; padding: .35em .75em; display: inline-flex; align-items: center; gap: .45em; }
-        .badge-status-active::before { content: ""; width: .5em; height: .5em; border-radius: 50%; background-color: #06b577; flex: none; }
+        .badge-status { display: inline-flex; align-items: center; gap: .45em; border-radius: 999px; padding: .45em .9em; font-size: .85em; font-weight: 700; line-height: 1; white-space: nowrap; }
+        .badge-status::before { content: ""; width: .55em; height: .55em; border-radius: 50%; background-color: currentColor; flex: none; }
+        .badge-status-active { background-color: #d7f1ea; color: #06b577; }
+        .badge-status-warning { background-color: #fef3c7; color: #b45309; }
+        .badge-status-danger { background-color: #fee2e2; color: #dc2626; }
+        .badge-status-muted { background-color: #e5e7eb; color: #6b7280; }
+        .badge-status-info { background-color: #dbeafe; color: #2563eb; }
+        .badge-status-orange { background-color: #fceede; color: #ffa40b; }
         .card-gold { border-top: 3px solid var(--gs-gold); }
         .card { background-color: #fff; border: 1px solid #c9d0de99; border-top: 3px solid var(--gs-gold); border-radius: .5rem; box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 4px 16px rgba(16, 24, 40, .06); margin-bottom: 1.25rem; }
         /* Gold top line on outline cards too: AdminLTE's .card.card-outline
@@ -61,7 +67,7 @@
         .stat-main { flex: 1; min-width: 0; }
         .stat-label { display: flex; align-items: center; gap: .5rem; color: #495057; font-size: 1rem; font-weight: 600; }
         .stat-icon { display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: .5rem; background-color: var(--stat-tint); color: var(--stat-accent); font-size: 1rem; flex-shrink: 0; }
-        .stat-value { font-size: 2rem; font-weight: 700; color: #212529; line-height: 1.2; margin-top: .75rem; }
+        .stat-value { font-size: 2rem; font-weight: 700; color: #212529; line-height: 1.2; margin-top: 1rem; }
         .stat-sub { color: #6c757d; font-size: .85rem; margin-top: .25rem; }
         .stat-chart { display: flex; align-items: flex-end; gap: 4px; height: 4.5rem; flex-shrink: 0; padding-bottom: 2px; }
         .stat-bar { width: 7px; border-radius: 4px; background-color: var(--stat-tint); }
@@ -231,6 +237,14 @@
                                 <a href="{{ route('transfers.workstation') }}" class="nav-link {{ request()->routeIs('transfers.workstation') ? 'active' : '' }}">
                                     <i class="nav-icon bi bi-headset"></i>
                                     <p>Workstation</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('activity_log.view')
+                            <li class="nav-item">
+                                <a href="{{ route('admin.activity-log.index') }}" class="nav-link {{ request()->is('admin/activity-log*') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-clock-history"></i>
+                                    <p>Activity Log</p>
                                 </a>
                             </li>
                         @endcan

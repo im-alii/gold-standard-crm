@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\LoginActivityRecorder;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -65,10 +66,13 @@ class LoginController extends Controller implements HasMiddleware
     }
 
     /**
-     * Record the login time on every successful login.
+     * Record the login time on every successful login, plus the login
+     * activity row (IP, browser fingerprint, location) right away.
      */
     protected function authenticated(Request $request, $user): void
     {
         $user->update(['last_login_at' => now()]);
+
+        app(LoginActivityRecorder::class)->record($request, $user);
     }
 }

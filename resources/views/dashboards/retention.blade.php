@@ -19,8 +19,8 @@
                 @forelse($myCases as $c)
                     <tr>
                         <td>{{ $c->id }}</td>
-                        <td><span class="badge {{ $c->risk_level === 'high' ? 'text-bg-danger' : ($c->risk_level === 'medium' ? 'text-bg-warning' : 'text-bg-success') }}">{{ $c->risk_level }}</span></td>
-                        <td><span class="badge text-bg-info">{{ $c->status }}</span></td>
+                        <td><span class="badge {{ $c->risk_level === 'high' ? 'badge-status badge-status-danger' : ($c->risk_level === 'medium' ? 'badge-status badge-status-warning' : 'badge-status badge-status-active') }}">{{ $c->risk_level }}</span></td>
+                        <td><span class="badge badge-status {{ $c->status === 'in_progress' ? 'badge-status-warning' : ($c->status === 'closed' ? 'badge-status-muted' : 'badge-status-info') }}">{{ $c->status }}</span></td>
                     </tr>
                 @empty
                     <tr><td colspan="3" class="text-center text-muted py-3">No assigned cases.</td></tr>

@@ -33,10 +33,10 @@ class RolesPermissionsTest extends TestCase
         return User::where('email', 'vendor@example.test')->firstOrFail();
     }
 
-    public function test_seeder_creates_five_roles_and_thirty_eight_permissions(): void
+    public function test_seeder_creates_five_roles_and_thirty_nine_permissions(): void
     {
         $this->assertEquals(5, Role::count());
-        $this->assertEquals(38, Permission::count());
+        $this->assertEquals(39, Permission::count());
         $this->assertTrue($this->owner()->hasPermissionTo('roles.view'));
         $this->assertTrue($this->owner()->hasPermissionTo('roles.create'));
         $this->assertTrue($this->owner()->hasPermissionTo('roles.edit'));
@@ -50,7 +50,7 @@ class RolesPermissionsTest extends TestCase
         $this->seed(RoleSeeder::class);
 
         $this->assertEquals(5, Role::count());
-        $this->assertEquals(38, Permission::count());
+        $this->assertEquals(39, Permission::count());
     }
 
     public function test_owner_can_open_all_three_admin_tabs(): void
@@ -483,6 +483,7 @@ class RolesPermissionsTest extends TestCase
         $this->assertEquals(1, $json['recordsFiltered']);
         $this->assertStringContainsString('Owner', strip_tags($json['data'][0]['name']));
         $this->assertStringContainsString('Bonn Quiroz', $json['data'][0]['users']);
+        $this->assertStringContainsString('badge-status badge-status-orange', $json['data'][0]['users']);
         $this->assertStringContainsString('Edit', $json['data'][0]['action']);
         $this->assertStringContainsString('Delete', $json['data'][0]['action']);
     }
@@ -645,8 +646,26 @@ class RolesPermissionsTest extends TestCase
 
         $json = $this->datatablesGet('/admin/users', $params);
 
-        $this->assertStringContainsString('badge badge-status-active', $json['data'][0]['status']);
+        $this->assertStringContainsString('badge-status badge-status-active', $json['data'][0]['status']);
         $this->assertStringContainsString('>active<', $json['data'][0]['status']);
+    }
+
+    public function test_suspended_user_status_uses_danger_pill_badge(): void
+    {
+        $agent = User::where('email', 'agent1@example.test')->firstOrFail();
+        $agent->update(['status' => 'suspended']);
+
+        $params = $this->datatablesParams('Agent One');
+        $params['columns'] = $this->datatablesColumns([
+            ['name', true, true], ['email', true, true], ['roles', false, false],
+            ['status', false, false], ['team', false, false], ['last_login_at', true, true],
+            ['action', false, false],
+        ]);
+
+        $json = $this->datatablesGet('/admin/users', $params);
+
+        $this->assertStringContainsString('badge-status badge-status-danger', $json['data'][0]['status']);
+        $this->assertStringContainsString('>suspended<', $json['data'][0]['status']);
     }
 
     public function test_view_only_user_sees_no_action_buttons_in_users_table(): void

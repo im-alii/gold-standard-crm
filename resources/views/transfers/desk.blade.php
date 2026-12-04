@@ -64,9 +64,9 @@
                         <td>{{ $agent->team?->name ?? '—' }}</td>
                         <td>
                             @if ($agent->is_busy)
-                                <span class="badge text-bg-warning">Busy</span>
+                                <span class="badge badge-status badge-status-warning">Busy</span>
                             @else
-                                <span class="badge text-bg-success">Available</span>
+                                <span class="badge badge-status badge-status-active">Available</span>
                             @endif
                         </td>
                         <td>{{ $agent->queue_open ? 'Open (max '.$agent->queue_capacity.')' : 'Closed' }}</td>
@@ -91,7 +91,7 @@
                         <td>{{ $t->id }}</td>
                         <td>{{ $t->lead?->client_name }}</td>
                         <td>{{ $t->agent?->user?->name }}</td>
-                        <td><span class="badge text-bg-info">{{ $t->status }}</span></td>
+                        <td><span class="badge badge-status {{ $t->statusBadgeClass() }}">{{ $t->status }}</span></td>
                         <td>{{ $t->created_at }}</td>
                         <td>
                             @if (in_array($t->status, ['reserved', 'ringing', 'answered', 'joined'], true) && $canCreate)

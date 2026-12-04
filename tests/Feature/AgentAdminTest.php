@@ -74,9 +74,9 @@ class AgentAdminTest extends TestCase
         ]);
     }
 
-    public function test_seeder_and_migration_create_thirty_eight_permissions(): void
+    public function test_seeder_and_migration_create_thirty_nine_permissions(): void
     {
-        $this->assertEquals(38, Permission::count());
+        $this->assertEquals(39, Permission::count());
         $this->assertTrue($this->owner()->hasPermissionTo('agents.create'));
         $this->assertTrue($this->vp()->hasPermissionTo('agents.view'));
         $this->assertFalse($this->vp()->hasPermissionTo('agents.create'));
@@ -96,6 +96,7 @@ class AgentAdminTest extends TestCase
         $response->assertOk();
         $this->assertEquals(2, $response->json('recordsTotal'));
         $this->assertStringContainsString('Agent One', $response->getContent());
+        $this->assertStringContainsString('badge-status badge-status-active', $response->getContent());
     }
 
     public function test_vp_can_view_but_cannot_create_agents(): void
@@ -155,7 +156,9 @@ class AgentAdminTest extends TestCase
 
         $this->assertDatabaseHas('transfers', ['agent_id' => $agent->id, 'status' => 'reserved']);
 
-        $this->actingAs($this->vendor())->get('/transfers/desk')->assertOk()->assertSee('Busy');
+        $this->actingAs($this->vendor())->get('/transfers/desk')->assertOk()
+            ->assertSee('Busy')
+            ->assertSee('badge-status badge-status-warning', false);
     }
 
     public function test_delete_is_blocked_while_agent_holds_a_live_transfer(): void

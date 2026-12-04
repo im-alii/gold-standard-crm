@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\AgentController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
@@ -56,6 +57,7 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::resource('permissions', PermissionController::class)->except(['show']);
             Route::resource('users', UserController::class)->except(['show']);
             Route::resource('agents', AgentController::class)->except(['show']);
+            Route::get('activity-log', [ActivityLogController::class, 'index'])->name('activity-log.index');
             Route::patch('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])
                 ->name('users.toggle-status');
         });
