@@ -18,35 +18,39 @@
             <form method="POST" action="{{ route('register') }}">
                 @csrf
                 <div class="input-group mb-3">
+                    <div class="input-group-text"><span class="bi bi-person"></span></div>
+
                     <input id="name" type="text" class="form-control @error('name') is-invalid @enderror"
                            name="name" value="{{ old('name') }}" required autocomplete="name" autofocus
                            placeholder="Name">
-                    <div class="input-group-text"><span class="bi bi-person"></span></div>
                     @error('name')
                         <span class="invalid-feedback d-block" role="alert"><strong>{{ $message }}</strong></span>
                     @enderror
                 </div>
                 <div class="input-group mb-3">
+                    <div class="input-group-text"><span class="bi bi-envelope"></span></div>
+
                     <input id="email" type="email" class="form-control @error('email') is-invalid @enderror"
                            name="email" value="{{ old('email') }}" required autocomplete="email"
                            placeholder="Email Address">
-                    <div class="input-group-text"><span class="bi bi-envelope"></span></div>
                     @error('email')
                         <span class="invalid-feedback d-block" role="alert"><strong>{{ $message }}</strong></span>
                     @enderror
                 </div>
                 <div class="input-group mb-3">
+                    <div class="input-group-text"><span class="bi bi-lock-fill"></span></div>
+
                     <input id="password" type="password" class="form-control @error('password') is-invalid @enderror"
                            name="password" required autocomplete="new-password" placeholder="Password">
-                    <div class="input-group-text"><span class="bi bi-lock-fill"></span></div>
                     @error('password')
                         <span class="invalid-feedback d-block" role="alert"><strong>{{ $message }}</strong></span>
                     @enderror
                 </div>
                 <div class="input-group mb-3">
+                    <div class="input-group-text"><span class="bi bi-lock"></span></div>
+
                     <input id="password-confirm" type="password" class="form-control"
                            name="password_confirmation" required autocomplete="new-password" placeholder="Confirm Password">
-                    <div class="input-group-text"><span class="bi bi-lock"></span></div>
                 </div>
                 <div class="row">
                     <div class="col-12">

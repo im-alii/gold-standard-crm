@@ -12,9 +12,10 @@
             <form method="POST" action="{{ route('password.confirm') }}">
                 @csrf
                 <div class="input-group mb-3">
+                    <div class="input-group-text"><span class="bi bi-lock-fill"></span></div>
+
                     <input id="password" type="password" class="form-control @error('password') is-invalid @enderror"
                            name="password" required autocomplete="current-password" placeholder="Password">
-                    <div class="input-group-text"><span class="bi bi-lock-fill"></span></div>
                     @error('password')
                         <span class="invalid-feedback d-block" role="alert"><strong>{{ $message }}</strong></span>
                     @enderror

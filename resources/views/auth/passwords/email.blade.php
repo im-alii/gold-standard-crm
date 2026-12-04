@@ -17,10 +17,11 @@
             <form method="POST" action="{{ route('password.email') }}">
                 @csrf
                 <div class="input-group mb-3">
+                    <div class="input-group-text"><span class="bi bi-envelope"></span></div>
+
                     <input id="email" type="email" class="form-control @error('email') is-invalid @enderror"
                            name="email" value="{{ old('email') }}" required autocomplete="email" autofocus
                            placeholder="Email Address">
-                    <div class="input-group-text"><span class="bi bi-envelope"></span></div>
                     @error('email')
                         <span class="invalid-feedback d-block" role="alert"><strong>{{ $message }}</strong></span>
                     @enderror
