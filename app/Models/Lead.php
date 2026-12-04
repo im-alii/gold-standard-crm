@@ -11,13 +11,15 @@ class Lead extends Model
     protected $fillable = [
         'client_name', 'callback_number', 'state', 'coverage_amount',
         'lead_source', 'campaign', 'vendor_id', 'vendor_user_id',
-        'vendor_reference', 'notes', 'status',
+        'vendor_reference', 'notes', 'status', 'consent_given',
+        'communication_preferences',
     ];
 
     protected function casts(): array
     {
         return [
             'coverage_amount' => 'decimal:2',
+            'consent_given' => 'boolean',
         ];
     }
 
