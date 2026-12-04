@@ -27,7 +27,7 @@
         .btn-outline-gold { --bs-btn-color: var(--gs-gold-dark); --bs-btn-border-color: var(--gs-gold); --bs-btn-hover-bg: var(--gs-gold); --bs-btn-hover-border-color: var(--gs-gold); --bs-btn-hover-color: #1a1a1a; --bs-btn-active-bg: var(--gs-gold); --bs-btn-active-border-color: var(--gs-gold); --bs-btn-active-color: #1a1a1a; --bs-btn-disabled-color: var(--gs-gold); --bs-btn-disabled-border-color: var(--gs-gold); font-weight: 600; }
         .text-gold { color: var(--gs-gold) !important; }
         .text-bg-gold { background-color: var(--gs-gold) !important; color: #1a1a1a !important; }
-        .badge-status { display: inline-flex; align-items: center; gap: .45em; border-radius: 999px; padding: .45em .9em; font-size: .85em; font-weight: 700; line-height: 1; white-space: nowrap; }
+        .badge-status { display: inline-flex; align-items: center; gap: .45em; border-radius: 999px; padding: .45em .9em; font-size: .85em; font-weight: 700; line-height: 1; white-space: nowrap; border: 1px solid currentColor; }
         .badge-status::before { content: ""; width: .55em; height: .55em; border-radius: 50%; background-color: currentColor; flex: none; }
         .badge-status-active { background-color: #d7f1ea; color: #06b577; }
         .badge-status-warning { background-color: #fef3c7; color: #b45309; }

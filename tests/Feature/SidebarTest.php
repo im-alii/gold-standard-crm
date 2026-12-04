@@ -145,6 +145,16 @@ class SidebarTest extends TestCase
         $response->assertSee('margin-top: 1rem', false);
     }
 
+    public function test_status_badges_have_a_sharp_border(): void
+    {
+        $owner = User::where('email', 'owner@example.test')->firstOrFail();
+
+        $response = $this->actingAs($owner)->get('/dashboard/owner');
+
+        $response->assertOk();
+        $response->assertSee('border: 1px solid currentColor', false);
+    }
+
     public function test_parent_tab_is_gold_and_sub_tab_is_light_gold_when_active(): void
     {
         $owner = User::where('email', 'owner@example.test')->firstOrFail();
