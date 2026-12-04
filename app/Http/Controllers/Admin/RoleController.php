@@ -37,7 +37,7 @@ class RoleController extends Controller implements HasMiddleware
      */
     public static function groupedPermissions(): array
     {
-        return Permission::orderBy('name')->get()
+        return Permission::orderBy('name')->get(['id', 'name'])
             ->groupBy(fn (Permission $permission): string => Str::before($permission->name, '.'))
             ->sortKeys()
             ->all();

@@ -61,8 +61,10 @@ class DashboardController extends Controller
         $vendorIds = Auth::user()->vendorUsers()->pluck('vendor_id');
 
         return view('dashboards.vendor', [
-            'myLeads' => Lead::whereIn('vendor_id', $vendorIds)->latest()->take(10)->get(),
-            'myTransfers' => Transfer::whereIn('vendor_id', $vendorIds)->latest()->take(10)->get(),
+            'myLeads' => Lead::whereIn('vendor_id', $vendorIds)->latest()->take(10)
+                ->get(['id', 'client_name', 'state', 'coverage_amount', 'status']),
+            'myTransfers' => Transfer::whereIn('vendor_id', $vendorIds)->latest()->take(10)
+                ->get(['id', 'status', 'created_at']),
         ]);
     }
 
@@ -72,8 +74,10 @@ class DashboardController extends Controller
         $agentId = Auth::user()->agent?->id;
 
         return view('dashboards.closer', [
-            'myTransfers' => Transfer::where('agent_id', $agentId)->latest()->take(10)->get(),
-            'myPolicies' => Policy::where('agent_id', $agentId)->latest()->take(10)->get(),
+            'myTransfers' => Transfer::where('agent_id', $agentId)->latest()->take(10)
+                ->get(['id', 'status', 'created_at']),
+            'myPolicies' => Policy::where('agent_id', $agentId)->latest()->take(10)
+                ->get(['id', 'carrier_name', 'calculated_ap', 'policy_status']),
         ]);
     }
 
@@ -84,9 +88,9 @@ class DashboardController extends Controller
 
         return view('dashboards.vp', [
             'teamPolicies' => Policy::whereHas('agent', fn ($q) => $q->where('team_id', $teamId))
-                ->latest()->take(10)->get(),
+                ->latest()->take(10)->get(['id', 'carrier_name', 'calculated_ap', 'policy_status']),
             'teamTransfers' => Transfer::whereHas('agent', fn ($q) => $q->where('team_id', $teamId))
-                ->latest()->take(10)->get(),
+                ->latest()->take(10)->get(['id', 'status', 'created_at']),
         ]);
     }
 

@@ -33,7 +33,8 @@ class TransferController extends Controller implements HasMiddleware
         $user = Auth::user();
         $vendorIds = $user->vendorUsers()->pluck('vendor_id');
 
-        $agents = Agent::with(['user', 'team'])->orderBy('id')->get();
+        $agents = Agent::with(['user:id,name', 'team:id,name'])
+            ->orderBy('id')->get(['id', 'user_id', 'team_id', 'status']);
 
         // One query for every agent currently holding a call — no N+1.
         $busyAgentIds = Transfer::whereIn('status', TransferService::ACTIVE_STATUSES)
@@ -47,13 +48,13 @@ class TransferController extends Controller implements HasMiddleware
         $leads = Lead::when($vendorIds->isNotEmpty(), fn ($query) => $query->whereIn('vendor_id', $vendorIds))
             ->latest()
             ->take(50)
-            ->get();
+            ->get(['id', 'client_name', 'state', 'coverage_amount']);
 
         $myTransfers = Transfer::when($vendorIds->isNotEmpty(), fn ($query) => $query->whereIn('vendor_id', $vendorIds))
-            ->with(['lead', 'agent.user'])
+            ->with(['lead:id,client_name', 'agent:id,user_id', 'agent.user:id,name'])
             ->latest()
             ->take(10)
-            ->get();
+            ->get(['id', 'lead_id', 'agent_id', 'status', 'created_at']);
 
         return view('transfers.desk', [
             'agents' => $agents,
@@ -134,21 +135,21 @@ class TransferController extends Controller implements HasMiddleware
 
         $queue = $agent === null ? collect() : $agent->queueEntries()
             ->where('status', 'waiting')
-            ->with(['transfer.lead', 'transfer.vendor'])
+            ->with(['transfer:id,lead_id,vendor_id', 'transfer.lead:id,client_name,state', 'transfer.vendor:id,name'])
             ->orderBy('position')
-            ->get();
+            ->get(['id', 'transfer_id', 'position', 'enqueued_at']);
 
         $activeTransfer = $agent === null ? null : Transfer::where('agent_id', $agent->id)
             ->whereIn('status', ['ringing', 'answered', 'joined'])
-            ->with(['lead', 'vendor', 'oneTimeSecretRecord'])
+            ->with(['lead:id,client_name,state,callback_number,coverage_amount', 'vendor:id,name', 'oneTimeSecretRecord'])
             ->latest()
-            ->first();
+            ->first(['id', 'lead_id', 'vendor_id', 'status']);
 
         $myTransfers = $agent === null ? collect() : Transfer::where('agent_id', $agent->id)
-            ->with(['lead', 'vendor'])
+            ->with(['lead:id,client_name', 'vendor:id,name'])
             ->latest()
             ->take(10)
-            ->get();
+            ->get(['id', 'lead_id', 'vendor_id', 'status', 'created_at']);
 
         return view('transfers.workstation', [
             'agent' => $agent,
