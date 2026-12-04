@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\Admin\AgentController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\TransferController;
+use App\Http\Controllers\TwilioWebhookController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -42,12 +44,13 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Roles & Permissions admin (Owner only in practice — Owner holds
     // every CRUD permission). The group gate only needs any one admin
     // permission; each controller enforces the exact action.
-    Route::middleware('permission:users.view|users.create|users.edit|users.delete|roles.view|roles.create|roles.edit|roles.delete|permissions.view|permissions.create|permissions.edit|permissions.delete')
+    Route::middleware('permission:users.view|users.create|users.edit|users.delete|roles.view|roles.create|roles.edit|roles.delete|permissions.view|permissions.create|permissions.edit|permissions.delete|agents.view|agents.create|agents.edit|agents.delete')
         ->prefix('admin')->name('admin.')->group(function () {
             Route::get('/', fn () => redirect()->route('admin.roles.index'))->name('index');
             Route::resource('roles', RoleController::class)->except(['show']);
             Route::resource('permissions', PermissionController::class)->except(['show']);
             Route::resource('users', UserController::class)->except(['show']);
+            Route::resource('agents', AgentController::class)->except(['show']);
             Route::patch('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])
                 ->name('users.toggle-status');
         });
@@ -58,5 +61,14 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('settings', [SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
         Route::post('settings/test-onetime-secret', [SettingsController::class, 'testOneTimeSecret'])->name('settings.test-onetime-secret');
+        Route::post('settings/test-twilio', [SettingsController::class, 'testTwilio'])->name('settings.test-twilio');
     });
+});
+
+// Twilio webhooks are public (Twilio calls them, not a logged-in user).
+// Signature-checked in the controller; CSRF-exempt in bootstrap/app.php.
+Route::prefix('twilio/webhooks')->name('twilio.webhooks.')->group(function () {
+    Route::post('voice', [TwilioWebhookController::class, 'voice'])->name('voice');
+    Route::match(['get', 'post'], 'agent-leg/{transfer}', [TwilioWebhookController::class, 'agentLeg'])->name('agent-leg');
+    Route::post('status-callback/{transfer}/{leg}', [TwilioWebhookController::class, 'statusCallback'])->name('status-callback');
 });

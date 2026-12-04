@@ -6,6 +6,8 @@ use App\Models\RetentionCase;
 use App\Models\User;
 use App\Services\Telephony\NullTelephonyProvider;
 use App\Services\Telephony\TelephonyProviderInterface;
+use App\Services\Telephony\TwilioConfig;
+use App\Services\Telephony\TwilioTelephonyProvider;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -19,10 +21,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // Demo mode only: no live telephony provider is connected, so
-        // every transfer is simulated in the database and no real voice
-        // call is placed. M0 needs a real provider (to be decided).
-        $this->app->bind(TelephonyProviderInterface::class, NullTelephonyProvider::class);
+        // The provider is resolved lazily (at first use), so tests can
+        // flip it with config(['telephony.provider' => 'twilio']) or an
+        // OwnerSetting saved in Admin > Settings.
+        $this->app->bind(TelephonyProviderInterface::class, function () {
+            return match (TwilioConfig::provider()) {
+                'twilio' => new TwilioTelephonyProvider,
+                default => new NullTelephonyProvider,
+            };
+        });
     }
 
     /**

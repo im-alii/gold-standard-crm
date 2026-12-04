@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\OwnerSetting;
 use App\Services\Telephony\OneTimeSecretConfig;
+use App\Services\Telephony\TwilioConfig;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -23,6 +24,7 @@ class SettingsController extends Controller implements HasMiddleware
     public function edit(): View
     {
         $resolved = OneTimeSecretConfig::resolve();
+        $twilio = TwilioConfig::resolve();
 
         return view('admin.settings.edit', [
             'username' => $resolved['username'],
@@ -36,6 +38,15 @@ class SettingsController extends Controller implements HasMiddleware
                 'region' => OwnerSetting::get('onetime_secret.region') !== null,
                 'ttl_seconds' => OwnerSetting::get('onetime_secret.ttl_seconds') !== null,
             ],
+            'twilio' => $twilio,
+            'twilioHasToken' => ! empty($twilio['auth_token']),
+            'twilioFromDatabase' => [
+                'account_sid' => OwnerSetting::get('twilio.account_sid') !== null,
+                'auth_token' => OwnerSetting::get('twilio.auth_token') !== null,
+                'phone_number' => OwnerSetting::get('twilio.phone_number') !== null,
+            ],
+            'provider' => TwilioConfig::provider(),
+            'providerFromDatabase' => OwnerSetting::get('telephony_provider') !== null,
         ]);
     }
 
@@ -46,6 +57,10 @@ class SettingsController extends Controller implements HasMiddleware
             'api_token' => ['nullable', 'string', 'max:255'],
             'region' => ['sometimes', 'required', 'string', 'in:'.implode(',', OneTimeSecretConfig::REGIONS)],
             'ttl_seconds' => ['sometimes', 'required', 'integer', 'min:60', 'max:86400'],
+            'twilio_account_sid' => ['nullable', 'string', 'max:255'],
+            'twilio_auth_token' => ['nullable', 'string', 'max:255'],
+            'twilio_phone_number' => ['nullable', 'string', 'max:30'],
+            'telephony_provider' => ['sometimes', 'required', 'string', 'in:'.implode(',', TwilioConfig::PROVIDERS)],
         ]);
 
         // Update only the keys that were actually submitted.
@@ -65,6 +80,26 @@ class SettingsController extends Controller implements HasMiddleware
         // is saved yet); it never wipes a working credential by accident.
         if (! empty($validated['api_token'])) {
             OwnerSetting::set('onetime_secret.api_token', $validated['api_token']);
+        }
+
+        // Twilio credentials, same pattern: saved values override .env,
+        // blank token keeps the saved one. Each form on the page posts
+        // only its own section, so saving the Twilio card never touches
+        // the OneTimeSecret values (and vice versa).
+        if (array_key_exists('twilio_account_sid', $validated)) {
+            OwnerSetting::set('twilio.account_sid', $validated['twilio_account_sid']);
+        }
+
+        if (array_key_exists('twilio_phone_number', $validated)) {
+            OwnerSetting::set('twilio.phone_number', $validated['twilio_phone_number']);
+        }
+
+        if (! empty($validated['twilio_auth_token'])) {
+            OwnerSetting::set('twilio.auth_token', $validated['twilio_auth_token']);
+        }
+
+        if (array_key_exists('telephony_provider', $validated)) {
+            OwnerSetting::set('telephony_provider', $validated['telephony_provider']);
         }
 
         return redirect()->route('admin.settings.edit')
@@ -89,6 +124,30 @@ class SettingsController extends Controller implements HasMiddleware
 
         if (OneTimeSecretConfig::$lastError !== null && str_contains(OneTimeSecretConfig::$lastError, 'SSL certificate')) {
             $message = 'OneTimeSecret connection failed: this server could not verify the SSL certificate (cURL error 60). Install a CA bundle (cacert.pem) in PHP and set curl.cainfo in php.ini, then try again.';
+        }
+
+        return redirect()->route('admin.settings.edit')
+            ->with('error', $message);
+    }
+
+    public function testTwilio(): RedirectResponse
+    {
+        $resolved = TwilioConfig::resolve();
+
+        if (empty($resolved['account_sid']) || empty($resolved['auth_token'])) {
+            return redirect()->route('admin.settings.edit')
+                ->with('error', 'Twilio Account SID and Auth Token must be set before testing.');
+        }
+
+        if (TwilioConfig::testConnection()) {
+            return redirect()->route('admin.settings.edit')
+                ->with('success', 'Twilio connection works (Account SID verified).');
+        }
+
+        $message = 'Twilio connection failed. Check the Account SID and Auth Token.';
+
+        if (TwilioConfig::$lastError !== null && str_contains(TwilioConfig::$lastError, 'SSL certificate')) {
+            $message = 'Twilio connection failed: this server could not verify the SSL certificate (cURL error 60). Install a CA bundle (cacert.pem) in PHP and set curl.cainfo in php.ini, then try again.';
         }
 
         return redirect()->route('admin.settings.edit')

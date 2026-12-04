@@ -6,6 +6,7 @@ use App\Models\Agent;
 use App\Models\Lead;
 use App\Models\Transfer;
 use App\Services\Telephony\TransferService;
+use App\Services\Telephony\TwilioConfig;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -59,6 +60,7 @@ class TransferController extends Controller implements HasMiddleware
             'leads' => $leads,
             'myTransfers' => $myTransfers,
             'canCreate' => $user->can('transfers.create'),
+            'twilioLive' => TwilioConfig::provider() === 'twilio',
         ]);
     }
 
@@ -92,9 +94,29 @@ class TransferController extends Controller implements HasMiddleware
         $transfer = $result['transfer'];
         $secret = $result['secret'];
 
+        // Transfer Now dials right away when a live provider is
+        // configured: the agent leg starts ringing, and the vendor joins
+        // the same conference by calling the shared DID. A failed dial
+        // releases the reservation instead of leaving a transfer that
+        // can never connect. In demo mode nothing is dialled.
+        $dialled = false;
+
+        if ($type === 'direct' && TwilioConfig::provider() === 'twilio') {
+            try {
+                $service->dialAgent($transfer);
+                $dialled = true;
+            } catch (RuntimeException $exception) {
+                $service->cancelTransfer($transfer, $exception->getMessage());
+
+                return redirect()->route('transfers.desk')->with('error', $exception->getMessage());
+            }
+        }
+
         $message = $type === 'queued'
             ? "Transfer #{$transfer->id} queued behind {$agent->user?->name} (position {$transfer->queueEntry?->position})."
-            : "Transfer #{$transfer->id} reserved for {$agent->user?->name} (demo mode — no live provider connected, so nothing is dialled yet).";
+            : ($dialled
+                ? "Transfer #{$transfer->id} is dialling {$agent->user?->name} via Twilio — call the shared DID from your phone to join the conference."
+                : "Transfer #{$transfer->id} reserved for {$agent->user?->name} (demo mode — no live provider connected, so nothing is dialled yet).");
 
         if ($secret === null) {
             $message .= ' Note: no OneTimeSecret was created — OneTimeSecret is not configured in Admin > Settings yet.';

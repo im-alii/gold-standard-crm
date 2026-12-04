@@ -18,9 +18,12 @@ carrier tracking, retention, chargeback rescue, and an owner command center.
 - Seeders: 5 roles + permissions, 6 test users (below), demo carrier/product,
   vendor, team, 2 licensed agents (TX), owner settings (queue capacity 2,
   max wait 5 min).
-- Telephony layer stubbed: `TelephonyProviderInterface` + `NullTelephonyProvider`
-  (demo mode only — walks the transfer legs in the database, places no real
-  call). M0 needs a real telephony provider (to be decided).
+- Telephony: `TelephonyProviderInterface` with `NullTelephonyProvider`
+  (demo mode — walks the transfer legs in the database, places no real
+  call) and `TwilioTelephonyProvider` (live warm transfers via the Twilio
+  Calls API from one shared DID; credentials + provider choice in
+  Admin > Settings, webhooks signature-checked). M0 needs the company
+  Twilio account + a public webhook URL to prove live calls.
 - 6 feature tests, all passing (`php artisan test`): each role lands on its
   own dashboard, a role cannot open another role's dashboard, guests go to login.
 - Live smoke-tested: login page 200, owner login works, owner dashboard 200.
@@ -48,13 +51,14 @@ Test logins (password for all: `password`):
 
 - No real phone calls yet. `TELEPHONY_PROVIDER=null` is demo mode only.
   The M0 proof (2 concurrent live warm transfers + a 3rd call queued behind a
-  busy agent) needs a real telephony provider (to be decided).
+  busy agent) needs the company Twilio account (SID + Auth Token + Twilio
+  number) and a public webhook URL (ngrok while demoing locally).
 - `.env` is never committed; only `.env.example` is. Database is built only
   through migrations + seeders — never manual phpMyAdmin tables.
 
 ## Next
 
-- M0 telephony proof (needs a real telephony provider — the VICIdial provider was removed 2026-12-04 on Zobo's order).
+- M0 telephony proof (Twilio provider is built — needs the company Twilio account + a public webhook URL for the live demo).
 - M1 Calling + Roles: Vendor Transfer Desk, Closer Workstation, live status,
   Transfer Now / Add to Queue, FIFO queue + reservation lock, screen-pop,
   call logs, OneTimeSecret.

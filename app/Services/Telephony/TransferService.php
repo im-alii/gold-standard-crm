@@ -41,13 +41,44 @@ class TransferService
             ->exists();
     }
 
+    /** True when the agent is on a live call (ringing/answered/joined). */
+    public function hasLiveCall(Agent $agent): bool
+    {
+        return Transfer::where('agent_id', $agent->id)
+            ->whereIn('status', ['ringing', 'answered', 'joined'])
+            ->exists();
+    }
+
+    /**
+     * Expire a queued transfer whose max wait ran out. Marks the queue
+     * entry expired and the transfer failed; does not promote — the
+     * caller (queue command) promotes behind free agents afterwards.
+     */
+    public function expireQueuedEntry(QueueEntry $entry, string $reason): void
+    {
+        $transfer = $entry->transfer;
+
+        DB::transaction(function () use ($entry, $transfer, $reason) {
+            $entry->update(['status' => 'expired', 'cancel_reason' => $reason]);
+
+            if ($transfer !== null && ! in_array($transfer->status, ['disconnected', 'failed'], true)) {
+                $transfer->update(['status' => 'failed', 'failure_reason' => $reason, 'ended_at' => now()]);
+
+                CallLog::where('transfer_id', $transfer->id)->update(['status' => 'failed', 'ended_at' => now()]);
+            }
+
+            $this->releaseAgent($entry->agent);
+        });
+    }
+
     /**
      * Reserve an agent for a lead. $type is 'direct' (Transfer Now) or
      * 'queued' (Add to Queue). The caller must already have checked the
      * lead belongs to this vendor. Creates a fresh OneTimeSecret for the
      * transfer and opens a call-log row. The agent is NOT dialled here:
-     * no live provider is connected, so a direct transfer stays
-     * reserved until a provider dials it; a queued transfer is dialled
+     * for a direct transfer the caller dials next (TransferController
+     * dials immediately when a live provider is configured; in demo
+     * mode the transfer stays reserved); a queued transfer is dialled
      * when promoted.
      *
      * @return array{transfer: Transfer, secret: array{secret_identifier: string, receipt_identifier: string, url: string}|null}

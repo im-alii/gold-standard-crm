@@ -24,6 +24,14 @@
             </div>
             <div class="row">
                 <div class="col-md-6 mb-3">
+                    <label for="phone" class="form-label">Phone (optional)</label>
+                    <input type="tel" name="phone" id="phone" class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone', $user->phone) }}" maxlength="30" placeholder="+1...">
+                    @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <div class="form-text">Agent's callback number — Twilio dials this for warm transfers.</div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
                     <label for="password" class="form-label">Password (leave blank to keep current)</label>
                     <input type="password" name="password" id="password" class="form-control @error('password') is-invalid @enderror" minlength="8" autocomplete="new-password">
                     @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
