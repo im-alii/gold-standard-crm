@@ -33,6 +33,15 @@
         .card-gold { border-top: 3px solid var(--gs-gold); }
         .login-logo a { color: var(--gs-gold); }
         .login-box .card { box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15); }
+        /* Slightly larger login card than AdminLTE's 360px default, still
+           fully responsive: it shrinks to the viewport on small screens. */
+        .login-box { width: 420px; max-width: calc(100vw - 2rem); }
+        .login-card-body { padding: 2rem 1.75rem; }
+        .login-logo { margin-bottom: 1.5rem; }
+        @media (max-width: 576px) {
+            .login-card-body { padding: 1.5rem 1.25rem; }
+            .login-logo { margin-bottom: 1rem; }
+        }
     </style>
     @stack('styles')
 </head>
