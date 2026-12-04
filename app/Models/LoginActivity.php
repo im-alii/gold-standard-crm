@@ -13,7 +13,7 @@ class LoginActivity extends Model
     protected $fillable = [
         'user_id', 'ip_address', 'user_agent', 'browser', 'platform', 'device',
         'city', 'region', 'country', 'country_code', 'latitude', 'longitude',
-        'location_source', 'timezone', 'screen_resolution',
+        'address', 'location_source', 'timezone', 'screen_resolution',
     ];
 
     protected function casts(): array

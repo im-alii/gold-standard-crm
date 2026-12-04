@@ -30,7 +30,7 @@ class ActivityLogController extends Controller implements HasMiddleware
             $query = LoginActivity::query()
                 ->select([
                     'id', 'user_id', 'ip_address', 'browser', 'platform', 'device',
-                    'city', 'country', 'latitude', 'longitude', 'location_source',
+                    'city', 'country', 'latitude', 'longitude', 'address', 'location_source',
                     'created_at',
                 ])
                 ->with('user:id,name,email');
@@ -66,6 +66,7 @@ class ActivityLogController extends Controller implements HasMiddleware
                         $query->where('ip_address', 'like', "%{$search}%")
                             ->orWhere('city', 'like', "%{$search}%")
                             ->orWhere('country', 'like', "%{$search}%")
+                            ->orWhere('address', 'like', "%{$search}%")
                             ->orWhere('browser', 'like', "%{$search}%")
                             ->orWhereHas('user', fn ($q) => $q
                                 ->where('name', 'like', "%{$search}%")
@@ -82,6 +83,7 @@ class ActivityLogController extends Controller implements HasMiddleware
                     $source = $activity->location_source === 'browser' ? 'GPS' : ($activity->location_source === 'ip' ? 'IP' : null);
 
                     return e($place !== '' ? $place : '—')
+                        .($activity->address ? '<br><small class="text-muted">'.e($activity->address).'</small>' : '')
                         .($coords ? '<br><small class="text-muted">'.$coords.'</small>' : '')
                         .($source ? ' <small class="text-muted">('.$source.')</small>' : '');
                 })

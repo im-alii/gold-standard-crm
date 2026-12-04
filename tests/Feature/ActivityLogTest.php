@@ -23,8 +23,10 @@ class ActivityLogTest extends TestCase
         $this->seed(TestUsersSeeder::class);
     }
 
-    private function fakeIpApiSuccess(): void
+    private function fakeLocationServices(): void
     {
+        // One fake call for both services: a second Http::fake for the
+        // same pattern would not override the first.
         Http::fake([
             'ip-api.com/*' => Http::response([
                 'status' => 'success',
@@ -35,6 +37,21 @@ class ActivityLogTest extends TestCase
                 'lat' => 39.03,
                 'lon' => -77.5,
                 'timezone' => 'America/New_York',
+            ], 200),
+            'nominatim.openstreetmap.org/*' => Http::response([
+                'display_name' => 'Gurumangat Road, Nabipura, Gulberg, Lahore Cant, Lahore Cantonment Tehsil, Lahore District, Lahore Division, Punjab, 54660, Pakistan',
+                'address' => [
+                    'road' => 'Gurumangat Road',
+                    'neighbourhood' => 'Nabipura',
+                    'suburb' => 'Gulberg',
+                    'town' => 'Lahore Cant',
+                    'subdistrict' => 'Lahore Cantonment Tehsil',
+                    'county' => 'Lahore District',
+                    'state' => 'Punjab',
+                    'postcode' => '54660',
+                    'country' => 'Pakistan',
+                    'country_code' => 'pk',
+                ],
             ], 200),
         ]);
     }
@@ -75,9 +92,9 @@ class ActivityLogTest extends TestCase
             ->assertRedirect('/home');
     }
 
-    public function test_login_records_activity_with_browser_location_and_ip_city(): void
+    public function test_login_records_activity_with_reverse_geocoded_location(): void
     {
-        $this->fakeIpApiSuccess();
+        $this->fakeLocationServices();
 
         $this->loginAsOwnerFromPublicIp();
 
@@ -86,18 +103,96 @@ class ActivityLogTest extends TestCase
         $this->assertNotNull($activity);
         $this->assertEquals($this->owner()->id, $activity->user_id);
         $this->assertEquals('8.8.8.8', $activity->ip_address);
-        $this->assertEquals('Ashburn', $activity->city);
-        $this->assertEquals('United States', $activity->country);
+        $this->assertEquals('Lahore Cant', $activity->city);
+        $this->assertEquals('Punjab', $activity->region);
+        $this->assertEquals('Pakistan', $activity->country);
+        $this->assertEquals('PK', $activity->country_code);
+        $this->assertEquals('Gurumangat Road, Nabipura, Gulberg, Lahore Cant, Lahore Cantonment Tehsil, Lahore District, Lahore Division, Punjab, 54660, Pakistan', $activity->address);
         $this->assertEquals('browser', $activity->location_source);
         $this->assertEquals('31.5204000', (string) $activity->latitude);
         $this->assertEquals('74.3587000', (string) $activity->longitude);
 
-        Http::assertSent(fn ($request) => str_contains($request->url(), 'ip-api.com/json/8.8.8.8'));
+        Http::assertSent(fn ($request) => str_contains($request->url(), 'nominatim.openstreetmap.org/reverse'));
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), 'ip-api.com'));
+
+        $json = $this->loginJson();
+
+        $this->assertEquals(1, $json['recordsTotal']);
+        $this->assertStringContainsString('Gurumangat Road', $json['data'][0]['location']);
+        $this->assertStringContainsString('Lahore Cant', $json['data'][0]['location']);
+    }
+
+    public function test_private_ip_login_still_gets_full_place_from_gps(): void
+    {
+        $this->fakeLocationServices();
+
+        $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1'])
+            ->post('/login', [
+                'email' => 'owner@example.test',
+                'password' => 'password',
+                'geo_lat' => '31.5204',
+                'geo_lng' => '74.3587',
+            ])
+            ->assertRedirect('/home');
+
+        $activity = LoginActivity::first();
+
+        $this->assertNotNull($activity);
+        $this->assertEquals('127.0.0.1', $activity->ip_address);
+        $this->assertEquals('Lahore Cant', $activity->city);
+        $this->assertEquals('Punjab', $activity->region);
+        $this->assertEquals('Pakistan', $activity->country);
+        $this->assertEquals('PK', $activity->country_code);
+        $this->assertNotNull($activity->address);
+        $this->assertEquals('browser', $activity->location_source);
+
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), 'ip-api.com'));
+    }
+
+    public function test_moved_login_refreshes_place_instead_of_reusing_stale_ip_place(): void
+    {
+        Http::fake([
+            'nominatim.openstreetmap.org/*' => function ($request) {
+                if ((float) ($request->data()['lat'] ?? 0) > 30) {
+                    return Http::response([
+                        'display_name' => 'Gurumangat Road, Nabipura, Gulberg, Lahore Cant, Punjab, 54660, Pakistan',
+                        'address' => [
+                            'town' => 'Lahore Cant',
+                            'state' => 'Punjab',
+                            'country' => 'Pakistan',
+                            'country_code' => 'pk',
+                        ],
+                    ], 200);
+                }
+
+                return Http::response([
+                    'display_name' => 'Karachi, Sindh, Pakistan',
+                    'address' => [
+                        'city' => 'Karachi',
+                        'state' => 'Sindh',
+                        'country' => 'Pakistan',
+                        'country_code' => 'pk',
+                    ],
+                ], 200);
+            },
+        ]);
+
+        $this->loginAsOwnerFromPublicIp();
+        $this->post('/logout');
+        $this->loginAsOwnerFromPublicIp(['geo_lat' => '24.8607', 'geo_lng' => '67.0011']);
+
+        $activities = LoginActivity::orderBy('id')->get();
+
+        $this->assertCount(2, $activities);
+        $this->assertEquals('Lahore Cant', $activities[0]->city);
+        $this->assertEquals('Karachi', $activities[1]->city);
+        $this->assertEquals('Sindh', $activities[1]->region);
+        $this->assertEquals('Pakistan', $activities[1]->country);
     }
 
     public function test_repeat_login_from_same_ip_reuses_location_without_another_lookup(): void
     {
-        $this->fakeIpApiSuccess();
+        $this->fakeLocationServices();
 
         $this->loginAsOwnerFromPublicIp();
         $this->post('/logout');
@@ -110,7 +205,7 @@ class ActivityLogTest extends TestCase
 
     public function test_login_is_blocked_without_location(): void
     {
-        $this->fakeIpApiSuccess();
+        $this->fakeLocationServices();
 
         $response = $this->withServerVariables(['REMOTE_ADDR' => '8.8.8.8'])
             ->post('/login', [
@@ -125,7 +220,18 @@ class ActivityLogTest extends TestCase
 
     public function test_login_still_records_activity_when_ip_lookup_fails(): void
     {
-        Http::fake(['ip-api.com/*' => Http::response([], 500)]);
+        Http::fake([
+            'ip-api.com/*' => Http::response([], 500),
+            'nominatim.openstreetmap.org/*' => Http::response([
+                'display_name' => 'Gurumangat Road, Nabipura, Gulberg, Lahore Cant, Punjab, 54660, Pakistan',
+                'address' => [
+                    'town' => 'Lahore Cant',
+                    'state' => 'Punjab',
+                    'country' => 'Pakistan',
+                    'country_code' => 'pk',
+                ],
+            ], 200),
+        ]);
 
         $this->loginAsOwnerFromPublicIp();
 
@@ -133,14 +239,14 @@ class ActivityLogTest extends TestCase
 
         $this->assertNotNull($activity);
         $this->assertEquals('8.8.8.8', $activity->ip_address);
-        $this->assertNull($activity->city);
-        $this->assertNull($activity->country);
+        $this->assertEquals('Lahore Cant', $activity->city);
+        $this->assertEquals('Pakistan', $activity->country);
         $this->assertEquals('browser', $activity->location_source);
     }
 
     public function test_browser_coordinates_are_preferred_over_ip_coordinates(): void
     {
-        $this->fakeIpApiSuccess();
+        $this->fakeLocationServices();
 
         $this->loginAsOwnerFromPublicIp([
             'geo_lat' => '31.5204',
@@ -153,7 +259,7 @@ class ActivityLogTest extends TestCase
         $this->assertEquals('31.5204000', (string) $activity->latitude);
         $this->assertEquals('74.3587000', (string) $activity->longitude);
         $this->assertEquals('browser', $activity->location_source);
-        $this->assertEquals('Ashburn', $activity->city);
+        $this->assertEquals('Lahore Cant', $activity->city);
     }
 
     public function test_owner_can_open_activity_log_and_vendor_cannot(): void

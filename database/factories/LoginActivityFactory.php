@@ -31,6 +31,7 @@ class LoginActivityFactory extends Factory
             'country_code' => 'PK',
             'latitude' => 31.5204,
             'longitude' => 74.3587,
+            'address' => 'Gurumangat Road, Nabipura, Gulberg, Lahore Cant, Lahore Cantonment Tehsil, Lahore District, Lahore Division, Punjab, 54660, Pakistan',
             'location_source' => 'ip',
             'timezone' => 'Asia/Karachi',
             'screen_resolution' => '1920x1080',
