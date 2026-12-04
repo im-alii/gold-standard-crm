@@ -10,9 +10,11 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4/dist/css/adminlte.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@500;700&display=swap">
     <style>
         :root { --gs-gold: #c9a227; --gs-gold-dark: #a8861d; }
         body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+        .permissions-heading { font-family: 'Ubuntu', system-ui, sans-serif; font-weight: 700; }
         .brand-text { color: var(--gs-gold) !important; }
         .app-sidebar .sidebar-menu > .nav-item > .nav-link.active { background-color: #0d6efd !important; color: #fff !important; border-radius: .375rem; }
         .app-sidebar .nav-treeview .nav-link.active { background-color: #f8f9fa !important; color: #212529 !important; border-radius: .375rem; }
@@ -242,7 +244,7 @@
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
+            cancelButtonColor: '#0d6efd',
             confirmButtonText: 'Yes, delete it!'
         }).then(function (result) {
             if (result.isConfirmed) {

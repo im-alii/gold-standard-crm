@@ -15,7 +15,7 @@
                        value="{{ old('name') }}" required maxlength="255" placeholder="e.g. Team Lead">
                 @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
-            <h5>Permissions</h5>
+            <h5 class="permissions-heading">Permissions</h5>
             @include('admin.roles-permissions._permission-matrix', ['groupedPermissions' => $groupedPermissions, 'selected' => old('permissions', [])])
             <button type="submit" class="btn btn-primary">Create Role</button>
             <a href="{{ route('admin.roles.index') }}" class="btn btn-outline-secondary">Cancel</a>
