@@ -34,8 +34,12 @@
         .login-logo a { color: var(--gs-gold); }
         .login-logo img.auth-logo { width: 250px; max-width: 75vw; height: auto; display: block; margin: 0 auto; }
         /* Auth card: plain white, generously rounded, soft deep shadow
-           (preview 2 form style) — no gold top border on auth pages. */
-        .login-box .card { border-top: none; border-radius: 2rem; box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.35); }
+           (preview 2 form style) — no gold top border on auth pages.
+           overflow: hidden is essential: AdminLTE's .login-card-body
+           has its own white background with square corners, and without
+           it the body's white corners paint over the card's rounded
+           corners so they never show. */
+        .login-box .card { border-top: none; border-radius: 2rem; overflow: hidden; box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.35); }
         /* Form title: left-aligned, larger, semibold (preview 2). */
         .login-card-body .login-box-msg { text-align: left; font-size: 1.25rem; font-weight: 600; color: #1a1a1a; padding: 0 0 1.25rem; }
         /* Auth inputs: pill-shaped fields with the icon on the left,
