@@ -170,14 +170,6 @@
                                     </a>
                                 </li>
                             @endcan
-                            @can('settings.manage')
-                                <li class="nav-item">
-                                    <a href="{{ route('admin.settings.edit') }}" class="nav-link {{ request()->is('admin/settings*') ? 'active' : '' }}">
-                                        <i class="nav-icon bi bi-gear"></i>
-                                        <p>Settings</p>
-                                    </a>
-                                </li>
-                            @endcan
                         @endcanany
                         @can('transfers.create')
                             <li class="nav-header">VENDOR</li>
@@ -194,6 +186,14 @@
                                 <a href="{{ route('transfers.workstation') }}" class="nav-link {{ request()->routeIs('transfers.workstation') ? 'active' : '' }}">
                                     <i class="nav-icon bi bi-headset"></i>
                                     <p>Workstation</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('settings.manage')
+                            <li class="nav-item">
+                                <a href="{{ route('admin.settings.edit') }}" class="nav-link {{ request()->is('admin/settings*') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-gear"></i>
+                                    <p>Settings</p>
                                 </a>
                             </li>
                         @endcan
