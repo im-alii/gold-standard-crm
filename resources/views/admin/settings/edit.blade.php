@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('page-title', 'Settings')
 @section('content')
-<div class="card card-gold">
+<div class="card card-primary card-outline shadow">
     <div class="card-header"><h3 class="card-title">OneTimeSecret</h3></div>
     <div class="card-body">
         <p class="text-muted">One fresh secret is created per transfer. Values saved here override the matching <code>.env</code> values, so switching accounts (test now, company later) needs no <code>.env</code> edit. The API token is stored encrypted and is never shown in full.</p>
@@ -43,7 +43,7 @@
                     @if (! $fromDatabase['ttl_seconds'])<div class="form-text">Currently from <code>.env</code>.</div>@endif
                 </div>
             </div>
-            <button type="submit" class="btn btn-gold">Save Settings</button>
+            <button type="submit" class="btn btn-primary">Save Settings</button>
         </form>
         <hr>
         <form method="POST" action="{{ route('admin.settings.test-onetime-secret') }}">
