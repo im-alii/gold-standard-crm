@@ -240,6 +240,14 @@
                                 </a>
                             </li>
                         @endcan
+                        @can('allowed_ips.view')
+                            <li class="nav-item">
+                                <a href="{{ route('admin.allowed-ips.index') }}" class="nav-link {{ request()->is('admin/allowed-ips*') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-shield-lock"></i>
+                                    <p>Allowed IPs</p>
+                                </a>
+                            </li>
+                        @endcan
                         @can('activity_log.view')
                             <li class="nav-item">
                                 <a href="{{ route('admin.activity-log.index') }}" class="nav-link {{ request()->is('admin/activity-log*') ? 'active' : '' }}">

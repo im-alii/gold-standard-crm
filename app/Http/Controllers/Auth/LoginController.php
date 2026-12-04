@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\AllowedIp;
 use App\Models\User;
 use App\Services\LoginActivityRecorder;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
@@ -63,6 +64,15 @@ class LoginController extends Controller implements HasMiddleware
             'geo_lat.required' => 'Location access is required to log in. Please allow location access in your browser and try again.',
             'geo_lng.required' => 'Location access is required to log in. Please allow location access in your browser and try again.',
         ]);
+
+        // IP whitelist: once at least one IP is active, only those IPs may
+        // log in. Checked before the password, so a blocked IP never learns
+        // whether the password was right.
+        if (! AllowedIp::allowsIp($request->ip())) {
+            throw ValidationException::withMessages([
+                'email' => ['Login is not allowed from this IP address. Please contact the owner.'],
+            ]);
+        }
     }
 
     /**

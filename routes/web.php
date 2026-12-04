@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\AgentController;
+use App\Http\Controllers\Admin\AllowedIpController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -50,16 +51,19 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Roles & Permissions admin (Owner only in practice — Owner holds
     // every CRUD permission). The group gate only needs any one admin
     // permission; each controller enforces the exact action.
-    Route::middleware('permission:users.view|users.create|users.edit|users.delete|roles.view|roles.create|roles.edit|roles.delete|permissions.view|permissions.create|permissions.edit|permissions.delete|agents.view|agents.create|agents.edit|agents.delete')
+    Route::middleware('permission:users.view|users.create|users.edit|users.delete|roles.view|roles.create|roles.edit|roles.delete|permissions.view|permissions.create|permissions.edit|permissions.delete|agents.view|agents.create|agents.edit|agents.delete|allowed_ips.view|allowed_ips.create|allowed_ips.edit|allowed_ips.delete')
         ->prefix('admin')->name('admin.')->group(function () {
             Route::get('/', fn () => redirect()->route('admin.roles.index'))->name('index');
             Route::resource('roles', RoleController::class)->except(['show']);
             Route::resource('permissions', PermissionController::class)->except(['show']);
             Route::resource('users', UserController::class)->except(['show']);
             Route::resource('agents', AgentController::class)->except(['show']);
+            Route::resource('allowed-ips', AllowedIpController::class)->except(['show']);
             Route::get('activity-log', [ActivityLogController::class, 'index'])->name('activity-log.index');
             Route::patch('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])
                 ->name('users.toggle-status');
+            Route::patch('allowed-ips/{allowed_ip}/toggle-status', [AllowedIpController::class, 'toggleStatus'])
+                ->name('allowed-ips.toggle-status');
         });
 
     // Owner settings (OneTimeSecret credentials etc.). Kept outside the

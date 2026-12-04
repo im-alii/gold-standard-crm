@@ -74,9 +74,9 @@ class AgentAdminTest extends TestCase
         ]);
     }
 
-    public function test_seeder_and_migration_create_thirty_nine_permissions(): void
+    public function test_seeder_and_migration_create_forty_three_permissions(): void
     {
-        $this->assertEquals(39, Permission::count());
+        $this->assertEquals(43, Permission::count());
         $this->assertTrue($this->owner()->hasPermissionTo('agents.create'));
         $this->assertTrue($this->vp()->hasPermissionTo('agents.view'));
         $this->assertFalse($this->vp()->hasPermissionTo('agents.create'));

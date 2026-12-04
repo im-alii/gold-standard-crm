@@ -25,6 +25,7 @@ class RoleSeeder extends Seeder
         'roles.view', 'roles.create', 'roles.edit', 'roles.delete',
         'permissions.view', 'permissions.create', 'permissions.edit', 'permissions.delete',
         'agents.view', 'agents.create', 'agents.edit', 'agents.delete',
+        'allowed_ips.view', 'allowed_ips.create', 'allowed_ips.edit', 'allowed_ips.delete',
         'activity_log.view',
         'settings.manage', 'vendors.manage', 'reports.export',
     ];
