@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
     <style>
         :root { --gs-gold: #c9a227; --gs-gold-dark: #a8861d; }
-        body { font-family: 'Outfit', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 1.05rem; }
+        body { font-family: 'Outfit', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 1.05rem; background-color: #eff2f8 !important; }
         .permissions-heading { font-family: 'Outfit', system-ui, sans-serif; font-weight: 700; }
         .brand-text { color: var(--gs-gold) !important; }
         .app-sidebar { background-color: #fff; background-image: linear-gradient(180deg, #faf0cd 0%, #ffffff 55%); }
