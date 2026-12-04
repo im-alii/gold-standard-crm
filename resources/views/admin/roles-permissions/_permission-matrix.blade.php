@@ -3,10 +3,13 @@
 <div class="row">
 @foreach ($groupedPermissions as $group => $permissions)
     <div class="col-lg-4 col-md-6 col-12 mb-3">
-        <div class="card shadow-sm h-100">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <strong class="text-capitalize">{{ $group }}</strong>
-                <span class="badge text-bg-secondary">{{ $permissions->count() }}</span>
+        <div class="card card-primary card-outline shadow">
+            <div class="card-header flex-wrap py-2">
+                <h3 class="card-title text-capitalize fw-bold">{{ $group }}</h3>
+                <div class="card-tools">
+                    <span class="badge text-bg-secondary me-2">{{ $permissions->count() }}</span>
+                    <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse"><i data-lte-icon="expand" class="bi bi-plus-lg"></i><i data-lte-icon="collapse" class="bi bi-dash-lg"></i></button>
+                </div>
             </div>
             <div class="card-body">
                 @foreach ($permissions as $permission)
