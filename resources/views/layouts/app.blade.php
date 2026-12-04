@@ -35,6 +35,15 @@
            in the file, so this wins — every current and future outline card
            gets the line automatically. Stat cards and auth cards untouched. */
         .card.card-outline { border-top: 3px solid var(--gs-gold); }
+        /* Same gold theme on the user-menu dropdown: Bootstrap's default
+           active dropdown item is blue. Hover is the light-gold sub-tab
+           tint, click/active is solid gold — like the sidebar. */
+        .dropdown-item:hover, .dropdown-item:focus { background-color: #f7ecd2; color: #1a1a1a; }
+        .dropdown-item.active, .dropdown-item:active { background-color: var(--gs-gold); color: #1a1a1a; }
+        /* Content links follow the theme too (gold-dark for readability).
+           Buttons, badges, pagination and dropdown items keep their own. */
+        .app-content a:not(.btn):not(.badge):not(.dropdown-item):not(.page-link) { color: var(--gs-gold-dark); }
+        .app-content a:not(.btn):not(.badge):not(.dropdown-item):not(.page-link):hover { color: #8a6d1a; }
         .card-header { background-color: transparent; border-bottom: 0; padding: 1.25rem 1.25rem 0; }
         .card-title { font-size: 1.15rem; font-weight: 600; }
         .card-body { padding: 1.25rem; }

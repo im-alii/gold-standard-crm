@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('page-title', 'VP Team Desk')
 @section('content')
-<div class="alert alert-info alert-dismissible fade show">
+<div class="alert alert-gold alert-dismissible fade show">
     <i class="bi bi-info-circle"></i> Phase 0 shell: team production, team retention and your authorised compensation arrive in M2–M3. You only ever see your own team.
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 </div>

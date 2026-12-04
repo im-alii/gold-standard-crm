@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('page-title', 'Closer Workstation')
 @section('content')
-<div class="alert alert-info alert-dismissible fade show">
+<div class="alert alert-gold alert-dismissible fade show">
     <i class="bi bi-info-circle"></i> Live calls and your queue now run from the <a href="{{ route('transfers.workstation') }}">Workstation</a>: incoming-call screen-pop and FIFO queue. Record Submitted Policy arrives in M2.
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 </div>

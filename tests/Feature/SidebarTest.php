@@ -149,4 +149,25 @@ class SidebarTest extends TestCase
         $response->assertSee('background-color: #f7ecd2', false);
         $response->assertDontSee('.app-sidebar .nav-link.active { background-color: #f7ecd2', false);
     }
+
+    public function test_user_menu_dropdown_and_content_links_follow_gold_theme(): void
+    {
+        // The Profile/Settings/Logout dropdown flashed Bootstrap blue on
+        // click; content links and info banners were blue too. All follow
+        // the gold theme now, like the sidebar.
+        $owner = User::where('email', 'owner@example.test')->firstOrFail();
+
+        $this->actingAs($owner)->get('/dashboard/owner')
+            ->assertOk()
+            ->assertSee('.dropdown-item:hover, .dropdown-item:focus { background-color: #f7ecd2;', false)
+            ->assertSee('.dropdown-item.active, .dropdown-item:active { background-color: var(--gs-gold);', false)
+            ->assertSee('.app-content a:not(.btn):not(.badge):not(.dropdown-item):not(.page-link) { color: var(--gs-gold-dark); }', false);
+
+        $vendor = User::where('email', 'vendor@example.test')->firstOrFail();
+
+        $this->actingAs($vendor)->get('/transfers/desk')
+            ->assertOk()
+            ->assertSee('alert alert-gold', false)
+            ->assertDontSee('alert alert-info', false);
+    }
 }

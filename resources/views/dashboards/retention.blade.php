@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('page-title', 'Retention Queue')
 @section('content')
-<div class="alert alert-info alert-dismissible fade show">
+<div class="alert alert-gold alert-dismissible fade show">
     <i class="bi bi-info-circle"></i> Phase 0 shell: masked client cards, click-to-call and the chargeback rescue board arrive in M2. Full SSN / bank details are never shown.
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 </div>

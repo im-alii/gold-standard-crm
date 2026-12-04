@@ -34,7 +34,7 @@
         </div>
     </div>
 @else
-    <div class="alert alert-info alert-dismissible fade show">
+    <div class="alert alert-gold alert-dismissible fade show">
         <i class="bi bi-info-circle"></i> No live call right now. When a vendor transfers a lead to you, the client details appear here.
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>

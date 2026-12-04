@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('page-title', 'Vendor Transfer Desk')
 @section('content')
-<div class="alert alert-info alert-dismissible fade show">
+<div class="alert alert-gold alert-dismissible fade show">
     <i class="bi bi-info-circle"></i> Pick a lead and an agent, then <strong>Transfer Now</strong> (agent is free) or <strong>Add to Queue</strong> (agent is busy). A fresh one-time secret is created for every transfer. @if ($twilioLive) Transfer Now dials the agent via Twilio — then call the shared DID from your phone to join the conference. @else Transfer Now reserves the agent; with no live provider connected, nothing is dialled yet (demo mode). @endif
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 </div>
