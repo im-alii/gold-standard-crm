@@ -90,6 +90,7 @@ class UserController extends Controller implements HasMiddleware
             'status' => ['required', 'in:active,suspended'],
             'team_id' => ['nullable', 'exists:teams,id'],
             'phone' => ['nullable', 'string', 'max:30'],
+            'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'roles' => ['required', 'array', 'min:1'],
             'roles.*' => ['string', 'exists:roles,name'],
         ]);
@@ -109,6 +110,9 @@ class UserController extends Controller implements HasMiddleware
             'status' => $validated['status'],
             'team_id' => $validated['team_id'] ?? null,
             'phone' => $validated['phone'] ?? null,
+            'profile_photo_path' => $request->hasFile('profile_photo')
+                ? User::storeProfilePhoto($request->file('profile_photo'))
+                : null,
         ]);
         $user->assignRole($validated['roles']);
 
@@ -137,6 +141,7 @@ class UserController extends Controller implements HasMiddleware
             'status' => ['required', 'in:active,suspended'],
             'team_id' => ['nullable', 'exists:teams,id'],
             'phone' => ['nullable', 'string', 'max:30'],
+            'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'roles' => ['required', 'array', 'min:1'],
             'roles.*' => ['string', 'exists:roles,name'],
         ]);
@@ -169,6 +174,11 @@ class UserController extends Controller implements HasMiddleware
         if (! empty($validated['password'])) {
             $data['password'] = Hash::make($validated['password']);
             $data['password_text'] = $validated['password'];
+        }
+
+        if ($request->hasFile('profile_photo')) {
+            $user->deleteProfilePhoto();
+            $data['profile_photo_path'] = User::storeProfilePhoto($request->file('profile_photo'));
         }
 
         $user->update($data);

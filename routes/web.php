@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TransferController;
 use App\Http\Controllers\TwilioWebhookController;
 use Illuminate\Support\Facades\Auth;
@@ -23,6 +24,10 @@ Auth::routes(['register' => false, 'verify' => false]);
 
 Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/home', [DashboardController::class, 'index'])->name('home');
+
+    // Own profile (name + photo). Any authenticated user, no permission.
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
 
     // Vendor Transfer Desk + Closer Workstation (M1 calling groundwork).
     Route::get('/transfers/desk', [TransferController::class, 'desk'])->name('transfers.desk');

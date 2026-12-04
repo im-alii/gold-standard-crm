@@ -76,14 +76,39 @@
                     @endif
                 @else
                     <li class="nav-item dropdown user-menu">
-                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
-                            <span class="d-none d-md-inline">{{ Auth::user()->name }}</span>
+                        <a href="#" class="nav-link dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown">
+                            <img src="{{ Auth::user()->profilePhotoUrl() }}" alt="" class="rounded-circle" style="width: 2rem; height: 2rem; object-fit: cover;">
+                            <span class="d-none d-md-inline text-start" style="line-height: 1.1;">
+                                <span class="d-block">{{ Auth::user()->name }}</span>
+                                <small class="d-block text-muted">{{ Auth::user()->getRoleNames()->first() ?? '—' }}</small>
+                            </span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end">
+                            <li class="dropdown-header d-flex align-items-center gap-2">
+                                <img src="{{ Auth::user()->profilePhotoUrl() }}" alt="" class="rounded-circle" style="width: 2.5rem; height: 2.5rem; object-fit: cover;">
+                                <span>
+                                    <span class="d-block fw-semibold">{{ Auth::user()->name }}</span>
+                                    <small class="text-muted">{{ Auth::user()->getRoleNames()->first() ?? '—' }}</small>
+                                </span>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="{{ route('profile.edit') }}">
+                                    <i class="bi bi-person me-2"></i>Profile
+                                </a>
+                            </li>
+                            @can('settings.manage')
+                                <li>
+                                    <a class="dropdown-item" href="{{ route('admin.settings.edit') }}">
+                                        <i class="bi bi-gear me-2"></i>Settings
+                                    </a>
+                                </li>
+                            @endcan
+                            <li><hr class="dropdown-divider"></li>
                             <li>
                                 <a class="dropdown-item" href="{{ route('logout') }}"
                                    onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                                    Logout
+                                    <i class="bi bi-box-arrow-right me-2"></i>Logout
                                 </a>
                                 <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
                                     @csrf
@@ -106,7 +131,7 @@
         <div class="sidebar-wrapper">
             @auth
                 <div class="d-flex align-items-center gap-2 px-3 py-3">
-                    <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-dark flex-shrink-0" style="width: 2.25rem; height: 2.25rem; background-color: var(--gs-gold);">{{ collect(explode(' ', Auth::user()->name))->map(fn ($part) => strtoupper(substr($part, 0, 1)))->take(2)->join('') }}</span>
+                    <img src="{{ Auth::user()->profilePhotoUrl() }}" alt="" class="rounded-circle flex-shrink-0" style="width: 2.25rem; height: 2.25rem; object-fit: cover;">
                     <div class="min-w-0">
                         <div class="text-dark fw-semibold text-truncate">{{ Auth::user()->name }}</div>
                         <small class="text-secondary">{{ Auth::user()->getRoleNames()->first() }}</small>

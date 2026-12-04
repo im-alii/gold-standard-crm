@@ -7,7 +7,7 @@
         @if ($errors->any())
             <div class="alert alert-danger"><ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
         @endif
-        <form method="POST" action="{{ route('admin.users.update', $user) }}" id="user-form">
+        <form method="POST" action="{{ route('admin.users.update', $user) }}" id="user-form" enctype="multipart/form-data">
             @csrf
             @method('PUT')
             <div class="row">
@@ -28,6 +28,15 @@
                     <input type="tel" name="phone" id="phone" class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone', $user->phone) }}" maxlength="30" placeholder="+1...">
                     @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     <div class="form-text">Agent's callback number — Twilio dials this for warm transfers.</div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="profile_photo" class="form-label">Profile photo (optional)</label>
+                    <div class="mb-2"><img src="{{ $user->profilePhotoUrl() }}" alt="Current profile photo" class="rounded-circle" style="width: 4rem; height: 4rem; object-fit: cover;"></div>
+                    <input type="file" name="profile_photo" id="profile_photo" class="form-control @error('profile_photo') is-invalid @enderror" accept="image/jpeg,image/png,image/webp">
+                    @error('profile_photo')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                    <div class="form-text">Leave empty to keep the current photo. No photo? The default gold avatar shows.</div>
                 </div>
             </div>
             <div class="row">
