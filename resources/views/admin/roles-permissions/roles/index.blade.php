@@ -5,7 +5,7 @@
     <div class="card-header d-flex justify-content-between align-items-center">
         <h3 class="card-title">Roles</h3>
         @can('roles.create')
-            <a href="{{ route('admin.roles.create') }}" class="btn btn-primary btn-sm">New Role</a>
+            <a href="{{ route('admin.roles.create') }}" class="btn btn-gold btn-sm">New Role</a>
         @endcan
     </div>
     <div class="card-body">

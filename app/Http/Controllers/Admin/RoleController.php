@@ -57,7 +57,7 @@ class RoleController extends Controller implements HasMiddleware
                     $actions = [];
 
                     if (auth()->user()->can('roles.edit')) {
-                        $actions[] = '<a href="'.route('admin.roles.edit', $role).'" class="badge text-bg-primary rounded-pill">Edit</a>';
+                        $actions[] = '<a href="'.route('admin.roles.edit', $role).'" class="badge text-bg-gold rounded-pill">Edit</a>';
                     }
 
                     if (auth()->user()->can('roles.delete')) {

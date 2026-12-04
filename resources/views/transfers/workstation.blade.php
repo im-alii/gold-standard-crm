@@ -49,7 +49,7 @@
             <tbody>
                 @forelse($queue as $entry)
                     <tr>
-                        <td><span class="badge text-bg-primary">{{ $entry->position }}</span></td>
+                        <td><span class="badge text-bg-gold">{{ $entry->position }}</span></td>
                         <td><strong>{{ $entry->transfer?->lead?->client_name }}</strong> ({{ $entry->transfer?->lead?->state }})</td>
                         <td>{{ $entry->transfer?->vendor?->name }}</td>
                         <td>{{ $entry->enqueued_at }}</td>

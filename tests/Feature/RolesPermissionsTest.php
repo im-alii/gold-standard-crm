@@ -63,14 +63,14 @@ class RolesPermissionsTest extends TestCase
         $this->get('/admin')->assertRedirect('/admin/roles');
     }
 
-    public function test_permissions_table_shows_role_names_as_green_badges(): void
+    public function test_permissions_table_shows_role_names_as_gold_badges(): void
     {
         Permission::create(['name' => 'reports.view.unassigned', 'guard_name' => 'web']);
 
         $response = $this->actingAs($this->owner())->get('/admin/permissions');
 
         $response->assertOk();
-        $response->assertSee('<span class="badge text-bg-success">Owner</span>', false);
+        $response->assertSee('<span class="badge text-bg-gold">Owner</span>', false);
         $response->assertSee('<span class="text-muted">—</span>', false);
     }
 
@@ -631,7 +631,7 @@ class RolesPermissionsTest extends TestCase
         $this->actingAs($this->owner())->patch("/admin/users/{$agent->id}/toggle-status");
 
         $json = $this->datatablesGet('/admin/users', $params);
-        $this->assertStringContainsString('badge text-bg-success rounded-pill', $json['data'][0]['action']);
+        $this->assertStringContainsString('badge text-bg-gold rounded-pill', $json['data'][0]['action']);
         $this->assertStringContainsString('>Reactivate<', $json['data'][0]['action']);
     }
 

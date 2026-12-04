@@ -67,7 +67,7 @@ class AgentController extends Controller implements HasMiddleware
                     $actions = [];
 
                     if (auth()->user()->can('agents.edit')) {
-                        $actions[] = '<a href="'.route('admin.agents.edit', $agent).'" class="badge text-bg-primary rounded-pill">Edit</a>';
+                        $actions[] = '<a href="'.route('admin.agents.edit', $agent).'" class="badge text-bg-gold rounded-pill">Edit</a>';
                     }
 
                     if (auth()->user()->can('agents.delete')) {

@@ -1,11 +1,11 @@
 @extends('layouts.app')
 @section('page-title', 'Agents')
 @section('content')
-<div class="card card-primary card-outline shadow">
+<div class="card card-gold card-outline shadow">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h3 class="card-title">Agents</h3>
         @can('agents.create')
-            <a href="{{ route('admin.agents.create') }}" class="btn btn-primary btn-sm">New Agent</a>
+            <a href="{{ route('admin.agents.create') }}" class="btn btn-gold btn-sm">New Agent</a>
         @endcan
     </div>
     <div class="card-body">

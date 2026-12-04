@@ -42,8 +42,8 @@
                         @error('agent_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                 </div>
-                <button type="submit" name="action" value="transfer_now" class="btn btn-primary">Transfer Now</button>
-                <button type="submit" name="action" value="queue" class="btn btn-outline-primary">Add to Queue</button>
+                <button type="submit" name="action" value="transfer_now" class="btn btn-gold">Transfer Now</button>
+                <button type="submit" name="action" value="queue" class="btn btn-outline-gold">Add to Queue</button>
             </form>
         @else
             <p class="text-muted mb-0">You can view transfers but cannot create them (needs the <code>transfers.create</code> permission).</p>

@@ -16,16 +16,25 @@
         body { font-family: 'Ubuntu', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 1.05rem; }
         .permissions-heading { font-family: 'Ubuntu', system-ui, sans-serif; font-weight: 700; }
         .brand-text { color: var(--gs-gold) !important; }
-        .app-sidebar .sidebar-menu > .nav-item > .nav-link.active { background-color: #0d6efd !important; color: #fff !important; border-radius: .375rem; }
-        .app-sidebar .nav-treeview .nav-link.active { background-color: #f8f9fa !important; color: #212529 !important; border-radius: .375rem; }
+        .app-sidebar { background-color: #fff; background-image: linear-gradient(180deg, #faf0cd 0%, #ffffff 55%); }
+        .app-sidebar .sidebar-menu > .nav-item > .nav-link.active { background-color: var(--gs-gold) !important; color: #1a1a1a !important; border-radius: .375rem; }
+        .app-sidebar .nav-treeview .nav-link.active { background-color: #f7ecd2 !important; color: #1a1a1a !important; border-radius: .375rem; }
         .app-sidebar .nav-link { font-weight: 500; font-size: .95rem; }
         .sidebar-brand .brand-link { display: flex; align-items: center; gap: .5rem; }
-        .sidebar-brand .brand-link .bi-gem { font-size: 1.5rem; }
+        .sidebar-brand .brand-link img { height: 2.25rem; width: auto; }
         .btn-gold { background-color: var(--gs-gold); border-color: var(--gs-gold-dark); color: #1a1a1a; font-weight: 600; }
         .btn-gold:hover { background-color: var(--gs-gold-dark); color: #fff; }
+        .btn-outline-gold { --bs-btn-color: var(--gs-gold-dark); --bs-btn-border-color: var(--gs-gold); --bs-btn-hover-bg: var(--gs-gold); --bs-btn-hover-border-color: var(--gs-gold); --bs-btn-hover-color: #1a1a1a; --bs-btn-active-bg: var(--gs-gold); --bs-btn-active-border-color: var(--gs-gold); --bs-btn-active-color: #1a1a1a; --bs-btn-disabled-color: var(--gs-gold); --bs-btn-disabled-border-color: var(--gs-gold); font-weight: 600; }
         .text-gold { color: var(--gs-gold) !important; }
+        .text-bg-gold { background-color: var(--gs-gold) !important; color: #1a1a1a !important; }
         .card-gold { border-top: 3px solid var(--gs-gold); }
         .pagination { flex-wrap: wrap; }
+        .pagination .page-item.active .page-link { background-color: var(--gs-gold); border-color: var(--gs-gold-dark); color: #1a1a1a; }
+        .pagination .page-link { color: var(--gs-gold-dark); }
+        .form-control:focus, .form-select:focus { border-color: var(--gs-gold); box-shadow: 0 0 0 .25rem rgba(201, 162, 39, .25); }
+        .small-box-gs { background-color: #fdf9ec; color: #212529; border: 1px solid #eadfc0; }
+        .small-box-gs .small-box-icon { color: var(--gs-gold-dark); }
+        .small-box-gs .small-box-footer { color: var(--gs-gold-dark); }
         a.badge { text-decoration: none; }
         button.badge { cursor: pointer; }
     </style>
@@ -72,10 +81,10 @@
         </div>
     </nav>
 
-    <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+    <aside class="app-sidebar shadow" data-bs-theme="light">
         <div class="sidebar-brand">
             <a href="{{ route('home') }}" class="brand-link">
-                <i class="bi bi-gem text-gold"></i>
+                <img src="{{ asset('images/logo.png') }}" alt="The Gold Standard">
                 <span class="brand-text">The Gold Standard</span>
             </a>
         </div>
@@ -84,7 +93,7 @@
                 <div class="d-flex align-items-center gap-2 px-3 py-3">
                     <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-dark flex-shrink-0" style="width: 2.25rem; height: 2.25rem; background-color: var(--gs-gold);">{{ collect(explode(' ', Auth::user()->name))->map(fn ($part) => strtoupper(substr($part, 0, 1)))->take(2)->join('') }}</span>
                     <div class="min-w-0">
-                        <div class="text-white fw-semibold text-truncate">{{ Auth::user()->name }}</div>
+                        <div class="text-dark fw-semibold text-truncate">{{ Auth::user()->name }}</div>
                         <small class="text-secondary">{{ Auth::user()->getRoleNames()->first() }}</small>
                     </div>
                 </div>

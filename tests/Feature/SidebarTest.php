@@ -132,10 +132,10 @@ class SidebarTest extends TestCase
         $response = $this->actingAs($owner)->get('/dashboard/owner');
 
         $response->assertOk();
-        $response->assertSee('.app-sidebar .nav-link { font-weight: 500; }', false);
+        $response->assertSee('.app-sidebar .nav-link { font-weight: 500; font-size: .95rem; }', false);
     }
 
-    public function test_parent_tab_is_blue_and_sub_tab_is_white_when_active(): void
+    public function test_parent_tab_is_gold_and_sub_tab_is_light_gold_when_active(): void
     {
         $owner = User::where('email', 'owner@example.test')->firstOrFail();
 
@@ -144,9 +144,9 @@ class SidebarTest extends TestCase
         $response->assertOk();
         $response->assertSee('nav-link active', false);
         $response->assertSee('.app-sidebar .sidebar-menu > .nav-item > .nav-link.active', false);
-        $response->assertSee('background-color: #0d6efd', false);
+        $response->assertSee('background-color: var(--gs-gold)', false);
         $response->assertSee('.app-sidebar .nav-treeview .nav-link.active', false);
-        $response->assertSee('background-color: #f8f9fa', false);
-        $response->assertDontSee('.app-sidebar .nav-link.active { background-color: #f8f9fa', false);
+        $response->assertSee('background-color: #f7ecd2', false);
+        $response->assertDontSee('.app-sidebar .nav-link.active { background-color: #f7ecd2', false);
     }
 }

@@ -52,9 +52,9 @@ class UserController extends Controller implements HasMiddleware
                     $actions = [];
 
                     if (auth()->user()->can('users.edit')) {
-                        $actions[] = '<a href="'.route('admin.users.edit', $user).'" class="badge text-bg-primary rounded-pill">Edit</a>';
+                        $actions[] = '<a href="'.route('admin.users.edit', $user).'" class="badge text-bg-gold rounded-pill">Edit</a>';
                         $label = $user->isSuspended() ? 'Reactivate' : 'Suspend';
-                        $badge = $user->isSuspended() ? 'text-bg-success' : 'text-bg-warning';
+                        $badge = $user->isSuspended() ? 'text-bg-gold' : 'text-bg-warning';
                         $actions[] = '<form method="POST" action="'.route('admin.users.toggle-status', $user).'" class="d-inline">'.csrf_field().method_field('PATCH').'<button type="submit" class="badge '.$badge.' rounded-pill border-0" onclick="return confirm(\''.$label.' '.e($user->name).'?\');">'.$label.'</button></form>';
                     }
 

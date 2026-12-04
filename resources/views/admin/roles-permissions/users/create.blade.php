@@ -72,7 +72,7 @@
                 @error('roles')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                 <div id="roles-required-error" class="invalid-feedback d-block" style="display: none;">Please select at least one role.</div>
             </div>
-            <button type="submit" class="btn btn-primary">Create User</button>
+            <button type="submit" class="btn btn-gold">Create User</button>
             <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary">Cancel</a>
         </form>
     </div>

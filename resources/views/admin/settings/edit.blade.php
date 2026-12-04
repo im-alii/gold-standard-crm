@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('page-title', 'Settings')
 @section('content')
-<div class="card card-primary card-outline shadow">
+<div class="card card-gold card-outline shadow">
     <div class="card-header"><h3 class="card-title">OneTimeSecret</h3></div>
     <div class="card-body">
         <p class="text-muted">One fresh secret is created per transfer. Values saved here override the matching <code>.env</code> values, so switching accounts (test now, company later) needs no <code>.env</code> edit. The API token is stored encrypted and is never shown in full.</p>
@@ -43,17 +43,17 @@
                     @if (! $fromDatabase['ttl_seconds'])<div class="form-text">Currently from <code>.env</code>.</div>@endif
                 </div>
             </div>
-            <button type="submit" class="btn btn-primary">Save Settings</button>
+            <button type="submit" class="btn btn-gold">Save Settings</button>
         </form>
         <hr>
         <form method="POST" action="{{ route('admin.settings.test-onetime-secret') }}">
             @csrf
-            <button type="submit" class="btn btn-outline-primary">Test OneTimeSecret Connection</button>
+            <button type="submit" class="btn btn-outline-gold">Test OneTimeSecret Connection</button>
             <span class="text-muted ms-2">Creates and immediately burns a throwaway secret.</span>
         </form>
     </div>
 </div>
-<div class="card card-primary card-outline shadow">
+<div class="card card-gold card-outline shadow">
     <div class="card-header"><h3 class="card-title">Twilio</h3></div>
     <div class="card-body">
         <p class="text-muted">Account SID + Auth Token from the Twilio Console, and the Twilio phone number that acts as the shared DID. Values saved here override the matching <code>.env</code> values. The Auth Token is stored encrypted and is never shown in full. Never paste credentials in chat — enter them here.</p>
@@ -98,12 +98,12 @@
                     <div class="form-text">Twilio calls back here. Set TELEPHONY_WEBHOOK_BASE_URL to a public URL (ngrok while demoing locally); otherwise APP_URL is used.</div>
                 </div>
             </div>
-            <button type="submit" class="btn btn-primary">Save Settings</button>
+            <button type="submit" class="btn btn-gold">Save Settings</button>
         </form>
         <hr>
         <form method="POST" action="{{ route('admin.settings.test-twilio') }}">
             @csrf
-            <button type="submit" class="btn btn-outline-primary">Test Twilio Connection</button>
+            <button type="submit" class="btn btn-outline-gold">Test Twilio Connection</button>
             <span class="text-muted ms-2">Verifies the Account SID and Auth Token against Twilio. No call is placed.</span>
         </form>
     </div>

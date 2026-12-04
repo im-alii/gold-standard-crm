@@ -5,7 +5,7 @@
     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2 py-2">
         <h3 class="card-title fw-bold">Permissions</h3>
         @can('permissions.create')
-            <a href="{{ route('admin.permissions.create') }}" class="btn btn-primary btn-sm">New Permission</a>
+            <a href="{{ route('admin.permissions.create') }}" class="btn btn-gold btn-sm">New Permission</a>
         @endcan
     </div>
     <div class="card-body">
@@ -16,7 +16,7 @@
             </div>
         </form>
         @foreach ($grouped as $group => $permissionsInGroup)
-            <div class="card card-primary card-outline shadow my-3">
+            <div class="card card-gold card-outline shadow my-3">
                 <div class="card-header flex-wrap py-2">
                     <h3 class="card-title text-capitalize fw-bold">{{ $group }}</h3>
                     <div class="card-tools">
@@ -42,7 +42,7 @@
                                         <td>
                                             <div class="d-flex flex-wrap gap-1">
                                                 @forelse ($permission->roles as $role)
-                                                    <span class="badge text-bg-success">{{ $role->name }}</span>
+                                                    <span class="badge text-bg-gold">{{ $role->name }}</span>
                                                 @empty
                                                     <span class="text-muted">—</span>
                                                 @endforelse
@@ -50,7 +50,7 @@
                                         </td>
                                         <td>
                                             @can('permissions.edit')
-                                                <a href="{{ route('admin.permissions.edit', $permission) }}" class="badge text-bg-primary rounded-pill">Edit</a>
+                                                <a href="{{ route('admin.permissions.edit', $permission) }}" class="badge text-bg-gold rounded-pill">Edit</a>
                                             @endcan
                                             @can('permissions.delete')
                                                 <form method="POST" action="{{ route('admin.permissions.destroy', $permission) }}" class="d-inline js-delete-form"

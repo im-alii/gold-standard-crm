@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('page-title', 'New Agent')
 @section('content')
-<div class="card card-primary card-outline shadow">
+<div class="card card-gold card-outline shadow">
     <div class="card-header"><h3 class="card-title">New Agent</h3></div>
     <div class="card-body">
         @if ($errors->any())
@@ -13,7 +13,7 @@
         <form method="POST" action="{{ route('admin.agents.store') }}">
             @csrf
             @include('admin.agents._form', ['agent' => null])
-            <button type="submit" class="btn btn-primary">Create Agent</button>
+            <button type="submit" class="btn btn-gold">Create Agent</button>
             <a href="{{ route('admin.agents.index') }}" class="btn btn-outline-secondary">Cancel</a>
         </form>
     </div>
