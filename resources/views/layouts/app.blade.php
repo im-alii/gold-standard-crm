@@ -10,11 +10,11 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4/dist/css/adminlte.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
     <style>
         :root { --gs-gold: #c9a227; --gs-gold-dark: #a8861d; }
-        body { font-family: 'Ubuntu', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 1.05rem; }
-        .permissions-heading { font-family: 'Ubuntu', system-ui, sans-serif; font-weight: 700; }
+        body { font-family: 'Outfit', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 1.05rem; }
+        .permissions-heading { font-family: 'Outfit', system-ui, sans-serif; font-weight: 700; }
         .brand-text { color: var(--gs-gold) !important; }
         .app-sidebar { background-color: #fff; background-image: linear-gradient(180deg, #faf0cd 0%, #ffffff 55%); }
         .app-sidebar .sidebar-menu > .nav-item > .nav-link.active { background-color: var(--gs-gold) !important; color: #1a1a1a !important; border-radius: .375rem; }
