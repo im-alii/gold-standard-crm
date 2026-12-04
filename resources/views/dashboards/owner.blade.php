@@ -3,17 +3,17 @@
 @section('content')
 @php
     $statCards = [
-        ['icon' => 'bi-telephone-outbound', 'label' => 'Transfers today', 'value' => $transfersToday, 'series' => $transfersSeries, 'caption' => 'Live calls'],
-        ['icon' => 'bi-file-earmark-text', 'label' => 'Policies recorded today', 'value' => $policiesToday, 'series' => $policiesSeries, 'caption' => 'Policies'],
-        ['icon' => 'bi-people', 'label' => 'Leads today', 'value' => $leadsToday, 'series' => $leadsSeries, 'caption' => 'Leads'],
-        ['icon' => 'bi-telephone-inbound', 'label' => 'Open retention cases', 'value' => $openRetentionCases, 'series' => $retentionSeries, 'caption' => 'Open now'],
+        ['icon' => 'bi-telephone-outbound', 'label' => 'Transfers today', 'value' => $transfersToday, 'series' => $transfersSeries, 'caption' => 'Live calls', 'accent' => 'blue'],
+        ['icon' => 'bi-file-earmark-text', 'label' => 'Policies recorded today', 'value' => $policiesToday, 'series' => $policiesSeries, 'caption' => 'Policies', 'accent' => 'green'],
+        ['icon' => 'bi-people', 'label' => 'Leads today', 'value' => $leadsToday, 'series' => $leadsSeries, 'caption' => 'Leads', 'accent' => 'amber'],
+        ['icon' => 'bi-telephone-inbound', 'label' => 'Open retention cases', 'value' => $openRetentionCases, 'series' => $retentionSeries, 'caption' => 'Open now', 'accent' => 'teal'],
     ];
 @endphp
-<div class="row g-3">
+<div class="row g-3 mb-4">
     @foreach ($statCards as $card)
         @php $max = max($card['series']); @endphp
         <div class="col-lg-3 col-6">
-            <div class="stat-card">
+            <div class="stat-card" data-accent="{{ $card['accent'] }}">
                 <div class="stat-main">
                     <div class="stat-label"><span class="stat-icon"><i class="bi {{ $card['icon'] }}"></i></span> {{ $card['label'] }}</div>
                     <div class="stat-value">{{ $card['value'] }}</div>

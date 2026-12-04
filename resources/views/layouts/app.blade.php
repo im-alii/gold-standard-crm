@@ -32,15 +32,19 @@
         .pagination .page-item.active .page-link { background-color: var(--gs-gold); border-color: var(--gs-gold-dark); color: #1a1a1a; }
         .pagination .page-link { color: var(--gs-gold-dark); }
         .form-control:focus, .form-select:focus { border-color: var(--gs-gold); box-shadow: 0 0 0 .25rem rgba(201, 162, 39, .25); }
-        .stat-card { background-color: #fff; border-radius: .75rem; box-shadow: 0 .125rem .5rem rgba(0, 0, 0, .08); padding: 1.25rem; display: flex; gap: 1rem; height: 100%; }
+        .stat-card { --stat-accent: var(--gs-gold); --stat-tint: #f7ecd2; background-color: #fff; border-radius: .75rem; box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .10); padding: 1.25rem; display: flex; gap: 1rem; height: 100%; }
+        .stat-card[data-accent="blue"] { --stat-accent: #2563eb; --stat-tint: #dbeafe; }
+        .stat-card[data-accent="green"] { --stat-accent: #16a34a; --stat-tint: #dcfce7; }
+        .stat-card[data-accent="amber"] { --stat-accent: #f59e0b; --stat-tint: #fef3c7; }
+        .stat-card[data-accent="teal"] { --stat-accent: #0891b2; --stat-tint: #cffafe; }
         .stat-main { flex: 1; min-width: 0; }
         .stat-label { display: flex; align-items: center; gap: .5rem; color: #495057; font-size: .9rem; font-weight: 500; }
-        .stat-icon { display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: .5rem; background-color: #f7ecd2; color: var(--gs-gold-dark); font-size: 1rem; flex-shrink: 0; }
+        .stat-icon { display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: .5rem; background-color: var(--stat-tint); color: var(--stat-accent); font-size: 1rem; flex-shrink: 0; }
         .stat-value { font-size: 2rem; font-weight: 700; color: #212529; line-height: 1.2; margin-top: .5rem; }
         .stat-sub { color: #6c757d; font-size: .85rem; margin-top: .25rem; }
         .stat-chart { display: flex; align-items: flex-end; gap: 4px; height: 4.5rem; flex-shrink: 0; padding-bottom: 2px; }
-        .stat-bar { width: 7px; border-radius: 4px; background-color: #ecd9a0; }
-        .stat-bar-solid { background-color: var(--gs-gold); }
+        .stat-bar { width: 7px; border-radius: 4px; background-color: var(--stat-tint); }
+        .stat-bar-solid { background-color: var(--stat-accent); }
         .alert-gold { --bs-alert-bg: #fdf9ec; --bs-alert-border-color: #eadfc0; --bs-alert-color: #5c4a12; }
         a.badge { text-decoration: none; }
         button.badge { cursor: pointer; }
