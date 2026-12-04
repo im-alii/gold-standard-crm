@@ -47,6 +47,25 @@ class LoginController extends Controller implements HasMiddleware
     }
 
     /**
+     * Location is mandatory: nobody logs in until the browser has
+     * shared its GPS coordinates (the user clicked Allow on the
+     * location prompt). Validation runs before any credential check,
+     * so a login without location never reaches the password check.
+     */
+    protected function validateLogin(Request $request): void
+    {
+        $request->validate([
+            $this->username() => 'required|string',
+            'password' => 'required|string',
+            'geo_lat' => 'required|numeric|between:-90,90',
+            'geo_lng' => 'required|numeric|between:-180,180',
+        ], [
+            'geo_lat.required' => 'Location access is required to log in. Please allow location access in your browser and try again.',
+            'geo_lng.required' => 'Location access is required to log in. Please allow location access in your browser and try again.',
+        ]);
+    }
+
+    /**
      * Block suspended users before the password check, with a clear error.
      */
     protected function attemptLogin(Request $request): bool

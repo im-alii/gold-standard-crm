@@ -44,6 +44,8 @@ class AuthTest extends TestCase
         $response = $this->post('/login', [
             'email' => 'owner@example.test',
             'password' => 'password',
+            'geo_lat' => '31.5204',
+            'geo_lng' => '74.3587',
         ]);
 
         $response->assertRedirect('/home');
@@ -59,10 +61,34 @@ class AuthTest extends TestCase
 
         $this->assertNull($owner->last_login_at);
 
-        $this->post('/login', ['email' => 'owner@example.test', 'password' => 'password']);
+        $this->post('/login', [
+            'email' => 'owner@example.test',
+            'password' => 'password',
+            'geo_lat' => '31.5204',
+            'geo_lng' => '74.3587',
+        ]);
 
         $this->assertNotNull($owner->fresh()->last_login_at);
         $this->assertAuthenticated();
+    }
+
+    public function test_login_is_blocked_without_location(): void
+    {
+        $response = $this->post('/login', [
+            'email' => 'owner@example.test',
+            'password' => 'password',
+        ]);
+
+        $response->assertSessionHasErrors(['geo_lat', 'geo_lng']);
+        $this->assertGuest();
+        $this->assertDatabaseCount('login_activities', 0);
+    }
+
+    public function test_login_page_shows_location_is_required(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('Location access is required to log in');
     }
 
     public function test_suspended_user_cannot_log_in(): void
@@ -73,6 +99,8 @@ class AuthTest extends TestCase
         $response = $this->post('/login', [
             'email' => 'agent1@example.test',
             'password' => 'password',
+            'geo_lat' => '31.5204',
+            'geo_lng' => '74.3587',
         ]);
 
         $response->assertSessionHasErrors('email');

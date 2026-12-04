@@ -69,11 +69,13 @@ class ActivityLogTest extends TestCase
             ->post('/login', array_merge([
                 'email' => 'owner@example.test',
                 'password' => 'password',
+                'geo_lat' => '31.5204',
+                'geo_lng' => '74.3587',
             ], $extra))
             ->assertRedirect('/home');
     }
 
-    public function test_login_records_activity_with_ip_location(): void
+    public function test_login_records_activity_with_browser_location_and_ip_city(): void
     {
         $this->fakeIpApiSuccess();
 
@@ -86,7 +88,9 @@ class ActivityLogTest extends TestCase
         $this->assertEquals('8.8.8.8', $activity->ip_address);
         $this->assertEquals('Ashburn', $activity->city);
         $this->assertEquals('United States', $activity->country);
-        $this->assertEquals('ip', $activity->location_source);
+        $this->assertEquals('browser', $activity->location_source);
+        $this->assertEquals('31.5204000', (string) $activity->latitude);
+        $this->assertEquals('74.3587000', (string) $activity->longitude);
 
         Http::assertSent(fn ($request) => str_contains($request->url(), 'ip-api.com/json/8.8.8.8'));
     }
@@ -104,7 +108,22 @@ class ActivityLogTest extends TestCase
         Http::assertSentCount(1);
     }
 
-    public function test_login_still_records_activity_when_geolocation_fails(): void
+    public function test_login_is_blocked_without_location(): void
+    {
+        $this->fakeIpApiSuccess();
+
+        $response = $this->withServerVariables(['REMOTE_ADDR' => '8.8.8.8'])
+            ->post('/login', [
+                'email' => 'owner@example.test',
+                'password' => 'password',
+            ]);
+
+        $response->assertSessionHasErrors(['geo_lat', 'geo_lng']);
+        $this->assertGuest();
+        $this->assertDatabaseCount('login_activities', 0);
+    }
+
+    public function test_login_still_records_activity_when_ip_lookup_fails(): void
     {
         Http::fake(['ip-api.com/*' => Http::response([], 500)]);
 
@@ -116,6 +135,7 @@ class ActivityLogTest extends TestCase
         $this->assertEquals('8.8.8.8', $activity->ip_address);
         $this->assertNull($activity->city);
         $this->assertNull($activity->country);
+        $this->assertEquals('browser', $activity->location_source);
     }
 
     public function test_browser_coordinates_are_preferred_over_ip_coordinates(): void
