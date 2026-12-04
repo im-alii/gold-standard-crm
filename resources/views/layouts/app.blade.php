@@ -44,7 +44,7 @@
         .stat-main { flex: 1; min-width: 0; }
         .stat-label { display: flex; align-items: center; gap: .5rem; color: #495057; font-size: 1rem; font-weight: 600; }
         .stat-icon { display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: .5rem; background-color: var(--stat-tint); color: var(--stat-accent); font-size: 1rem; flex-shrink: 0; }
-        .stat-value { font-size: 2rem; font-weight: 700; color: #212529; line-height: 1.2; margin-top: .5rem; }
+        .stat-value { font-size: 2rem; font-weight: 700; color: #212529; line-height: 1.2; margin-top: .75rem; }
         .stat-sub { color: #6c757d; font-size: .85rem; margin-top: .25rem; }
         .stat-chart { display: flex; align-items: flex-end; gap: 4px; height: 4.5rem; flex-shrink: 0; padding-bottom: 2px; }
         .stat-bar { width: 7px; border-radius: 4px; background-color: var(--stat-tint); }
