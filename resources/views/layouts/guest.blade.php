@@ -34,6 +34,17 @@
         .login-logo a { color: var(--gs-gold); }
         .login-logo img.auth-logo { width: 230px; max-width: 75vw; height: auto; display: block; margin: 0 auto; }
         .login-box .card { box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15); }
+        /* Auth inputs: soft shadow on every field, gold glow on focus.
+           The input-group is styled as one unit (field + icon addon),
+           so the effect covers login, register, forgot/reset password,
+           verify and confirm — every page that uses this layout. */
+        .login-card-body .input-group { border-radius: 0.375rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+        .login-card-body .input-group:focus-within { box-shadow: 0 0 0 0.2rem rgba(201, 162, 39, 0.25), 0 2px 8px rgba(0, 0, 0, 0.12); }
+        .login-card-body .input-group:focus-within .form-control,
+        .login-card-body .input-group:focus-within .input-group-text { border-color: var(--gs-gold); }
+        .login-card-body .input-group .form-control:focus { box-shadow: none; }
+        .login-card-body .btn-gold { box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); }
+        .login-card-body .btn-gold:hover { box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18); }
         /* Slightly larger login card than AdminLTE's 360px default, still
            fully responsive: it shrinks to the viewport on small screens. */
         .login-box { width: 420px; max-width: calc(100vw - 2rem); }
