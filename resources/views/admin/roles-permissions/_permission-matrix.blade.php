@@ -3,7 +3,7 @@
 <div class="row">
 @foreach ($groupedPermissions as $group => $permissions)
     <div class="col-lg-4 col-md-6 col-12 mb-3">
-        <div class="card card-primary card-outline shadow">
+        <div class="card card-success card-outline shadow">
             <div class="card-header flex-wrap py-2">
                 <h3 class="card-title text-capitalize fw-bold">{{ $group }}</h3>
                 <div class="card-tools">
